@@ -32,8 +32,8 @@ public class RegistroServlet extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/index.jsp?aviso=ya_existe");
                 return;
             }
-            RepositorioUsuarios.registrar(usuario, password);
         }
+            RepositorioUsuarios.registrar(usuario, password);
 
         response.sendRedirect(request.getContextPath() + "/index.jsp?aviso=registrado");
     }
