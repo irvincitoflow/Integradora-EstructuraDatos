@@ -4,6 +4,7 @@
 <%
     String codigoBuscado = (String) request.getAttribute("codigoBuscado");
     Boolean tarjetaExiste = (Boolean) request.getAttribute("tarjetaExiste");
+    Boolean proximaGratis = (Boolean) request.getAttribute("proximaGratis");
     PilaServicio historial = (PilaServicio) request.getAttribute("historialTarjeta");
     Integer totalVisitas = (Integer) request.getAttribute("totalVisitas");
 %>
@@ -61,7 +62,11 @@
                 <span><%= visitas %>/5</span>
             </div>
         </div>
-
+        <% if (proximaGratis != null && proximaGratis) { %>
+        <p style="margin: 16px 0; padding: 10px 14px; border-left: 6px solid #16a34a; background: #f0fdf4; color: #166534; font-weight: bold; border-radius: 6px;">
+            ¡La próxima compra de este cliente es GRATIS!
+        </p>
+        <% } %>
         <div class="services-list">
             <% if (historial == null || historial.estaVacia()) { %>
             <p style="color: #64748b; text-align: center;">Esta tarjeta está activa pero aún no tiene lavados registrados.</p>

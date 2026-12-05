@@ -45,13 +45,13 @@ public class RegistrarVentaServlet extends HttpServlet {
         if (!RepositorioTarjeta.existeTarjeta(tarjeta)) {
             RepositorioTarjeta.registrar(tarjeta);
         }
-
         String empleado = (String) request.getSession().getAttribute("usuarioLogueado");
         if (empleado == null || empleado.trim().isEmpty()) {
             empleado = "Empleado";
         }
 
-        double precio = Double.parseDouble(precioStr);
+        boolean gratis = RepositorioServicios.esServicioGratis(tarjeta);
+        double precio = gratis ? 0.0 : Double.parseDouble(precioStr);
 
         RepositorioServicios.registrar(
                 tarjeta,
@@ -63,6 +63,6 @@ public class RegistrarVentaServlet extends HttpServlet {
                 LocalDate.now()
         );
 
-        response.sendRedirect(request.getContextPath() + "/PantallaPrincipal.jsp?exito=1&tarjeta=" + tarjeta);
+        response.sendRedirect(request.getContextPath() + "/PantallaPrincipal.jsp?exito=1&tarjeta=" + tarjeta + (gratis ? "&gratis=1" : ""));
     }
 }
