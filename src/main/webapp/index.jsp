@@ -44,7 +44,6 @@
             </form>
 
             <div class="login-links">
-                <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
                 <p class="register-text">
                     ¿No tienes cuenta? <a href="${pageContext.request.contextPath}/Registro.jsp" class="register-link">Regístrate aquí</a>            </div>
         </div>
