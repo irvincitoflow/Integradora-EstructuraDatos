@@ -7,7 +7,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Registrar Nueva Tarjeta</title>
-    <link rel="stylesheet" href="css/inicio.css">
+    <link rel="stylesheet" href="assets/css/inicio.css">
+    <link rel="stylesheet" href="assets/css/Tarjeta.css">
 </head>
 <body>
 <div class="contenedor">

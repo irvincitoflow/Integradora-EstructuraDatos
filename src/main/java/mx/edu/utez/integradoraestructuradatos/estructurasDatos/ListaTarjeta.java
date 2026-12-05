@@ -16,20 +16,10 @@ public class ListaTarjeta {
 
     public void insertar(Tarjeta nuevaTarjeta) {
         NodoTarjeta nuevoNodo = new NodoTarjeta(nuevaTarjeta);
+        nuevoNodo.siguiente = this.cabeza;
+        this.cabeza = nuevoNodo;
 
-        if (this.cabeza == null || nuevaTarjeta.numeroBinario.compareTo(this.cabeza.dato.numeroBinario) < 0) {
-            nuevoNodo.siguiente = this.cabeza;
-            this.cabeza = nuevoNodo;
-            return;
-        }
-
-        NodoTarjeta actual = this.cabeza;
-        while (actual.siguiente != null && actual.siguiente.dato.numeroBinario.compareTo(nuevaTarjeta.numeroBinario) < 0) {
-            actual = actual.siguiente;
-        }
-
-        nuevoNodo.siguiente = actual.siguiente;
-        actual.siguiente = nuevoNodo;
+        ordenarBubbleSort();
     }
 
     public Tarjeta busquedaBinaria(String numeroBinario) {
@@ -106,15 +96,31 @@ public class ListaTarjeta {
         return contador;
     }
 
-    public void mostrar() {
-        if (this.cabeza == null) {
-            System.out.println("Lista de tarjetas vacia");
+
+    public void ordenarBubbleSort() {
+        if (this.cabeza == null || this.cabeza.siguiente == null) {
             return;
         }
-        NodoTarjeta actual = this.cabeza;
-        while (actual != null) {
-            System.out.println("Tarjeta: " + actual.dato.numeroBinario);
-            actual = actual.siguiente;
-        }
+
+        boolean huboCambio;
+        do {
+            huboCambio = false;
+            NodoTarjeta actual = this.cabeza;
+
+            while (actual.siguiente != null) {
+
+                long numActual = Long.parseLong(actual.dato.numeroBinario, 2);
+                long numSiguiente = Long.parseLong(actual.siguiente.dato.numeroBinario, 2);
+
+                if (numActual > numSiguiente) {
+
+                    Tarjeta temp = actual.dato;
+                    actual.dato = actual.siguiente.dato;
+                    actual.siguiente.dato = temp;
+                    huboCambio = true;
+                }
+                actual = actual.siguiente;
+            }
+        } while (huboCambio);
     }
 }
