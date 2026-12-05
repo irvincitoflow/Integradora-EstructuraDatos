@@ -1,0 +1,197 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #121826;
+    color: #121826;
+    min-height: 100vh;
+}
+
+/* Barra superior (idéntica a la vista de paquetes) */
+.navbar {
+    background-color: #717582;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #121826;
+    font-weight: bold;
+}
+
+.nav-acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-inicio {
+    background-color: #4b5563;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: opacity 0.2s;
+}
+
+.btn-logout {
+    background-color: #F97316;
+    color: #ffffff;
+    border: none;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-inicio:hover,
+.btn-logout:hover {
+    opacity: 0.92;
+}
+
+/* Estructura principal de 2 columnas */
+.contenedor {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 40px;
+    align-items: start;
+}
+
+/* Tarjeta izquierda: Formulario de registro */
+.card-formulario {
+    background-color: #ffffff;
+    border-radius: 18px;
+    padding: 32px;
+}
+
+.card-formulario h2 {
+    font-size: 1.7rem;
+    font-weight: 500;
+    margin-bottom: 22px;
+    color: #121826;
+}
+
+.campo {
+    margin-bottom: 18px;
+}
+
+.campo label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    margin-left: 8px;
+    color: #121826;
+}
+
+.campo input[type="text"] {
+    width: 100%;
+    background-color: #dfe4ec;
+    border: none;
+    border-radius: 20px;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    outline: none;
+    color: #121826;
+}
+
+.campo input[type="text"]:focus {
+    box-shadow: 0 0 0 2px #F97316;
+}
+
+.btn-guardar {
+    display: block;
+    width: 85%;
+    margin: 26px auto 0;
+    padding: 12px;
+    background-color: #F97316;
+    color: #ffffff;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.btn-guardar:hover {
+    opacity: 0.92;
+}
+
+/* Columna derecha: Tarjetas en la Lista */
+.lista-tarjetas h2 {
+    color: #ffffff;
+    font-size: 1.65rem;
+    font-weight: 400;
+    margin-bottom: 18px;
+}
+
+.tarjeta-item {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 16px 24px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tarjeta-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tarjeta-binario {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #121826;
+}
+
+.tarjeta-subtexto {
+    font-size: 0.78rem;
+    color: #4b5563;
+}
+
+.badge-orden {
+    background-color: #ffedd5;
+    color: #F97316;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.lista-vacia {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #dfe4ec;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 800px) {
+    .contenedor {
+        grid-template-columns: 1fr;
+    }
+}

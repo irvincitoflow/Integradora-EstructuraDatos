@@ -1,6 +1,5 @@
 package mx.edu.utez.integradoraestructuradatos.repository;
 
-
 import mx.edu.utez.integradoraestructuradatos.estructurasDatos.ListaTarjeta;
 import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.Tarjeta;
 
@@ -21,12 +20,8 @@ public class RepositorioTarjeta {
     }
 
     public static boolean existeTarjeta(String numeroBinario) {
-        Tarjeta encontrada = tarjetas.buscar(numeroBinario);
-        if (encontrada != null) {
-            return true;
-        } else {
-            return false;
-        }
+        Tarjeta encontrada = tarjetas.busquedaBinaria(numeroBinario);
+        return encontrada != null;
     }
 
     public static boolean esBinarioValido(String numeroBinario) {

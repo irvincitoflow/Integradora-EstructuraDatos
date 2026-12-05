@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio - Selección de Paquetes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/inicio.css">
 </head>
 <body>
 
@@ -23,6 +23,10 @@
         <span>${usuarioLogueado}</span>
     </div>
     <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn-logout" style="background-color: #2563eb;"
+                onclick="location.href='${pageContext.request.contextPath}/NuevaTarjeta.jsp'">
+            <i class="bi bi-credit-card-2-front"></i> Nueva Tarjeta
+        </button>
         <button type="button" class="btn-logout" style="background-color: #475569;"
                 onclick="location.href='${pageContext.request.contextPath}/PantallaInicio.jsp'">
             Inicio

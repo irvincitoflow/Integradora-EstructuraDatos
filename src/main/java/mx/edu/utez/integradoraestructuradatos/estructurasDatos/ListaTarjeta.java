@@ -1,6 +1,5 @@
 package mx.edu.utez.integradoraestructuradatos.estructurasDatos;
 
-
 import mx.edu.utez.integradoraestructuradatos.estructurasDatos.nodos.NodoTarjeta;
 import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.Tarjeta;
 
@@ -12,35 +11,54 @@ public class ListaTarjeta {
     }
 
     public boolean estaVacia() {
-        if (this.cabeza == null) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.cabeza == null;
     }
 
     public void insertar(Tarjeta nuevaTarjeta) {
         NodoTarjeta nuevoNodo = new NodoTarjeta(nuevaTarjeta);
-        if (this.cabeza == null) {
-            this.cabeza = nuevoNodo;
-        } else {
-            NodoTarjeta actual = this.cabeza;
-            while (actual.siguiente != null) {
-                actual = actual.siguiente;
-            }
-            actual.siguiente = nuevoNodo;
+        nuevoNodo.siguiente = this.cabeza;
+        this.cabeza = nuevoNodo;
+
+        ordenarBubbleSort();
+    }
+
+    public Tarjeta busquedaBinaria(String numeroBinario) {
+        int total = contar();
+        if (total == 0) {
+            return null;
         }
+
+        Tarjeta[] arreglo = new Tarjeta[total];
+        NodoTarjeta actual = this.cabeza;
+        int indice = 0;
+
+        while (actual != null) {
+            arreglo[indice] = actual.dato;
+            actual = actual.siguiente;
+            indice = indice + 1;
+        }
+
+        int inicio = 0;
+        int fin = total - 1;
+
+        while (inicio <= fin) {
+            int medio = inicio + (fin - inicio) / 2;
+            int comparacion = arreglo[medio].numeroBinario.compareTo(numeroBinario);
+
+            if (comparacion == 0) {
+                return arreglo[medio];
+            } else if (comparacion < 0) {
+                inicio = medio + 1;
+            } else {
+                fin = medio - 1;
+            }
+        }
+
+        return null;
     }
 
     public Tarjeta buscar(String numeroBinario) {
-        NodoTarjeta actual = this.cabeza;
-        while (actual != null) {
-            if (actual.dato.numeroBinario.equals(numeroBinario)) {
-                return actual.dato;
-            }
-            actual = actual.siguiente;
-        }
-        return null;
+        return busquedaBinaria(numeroBinario);
     }
 
     public boolean eliminar(String numeroBinario) {
@@ -78,15 +96,31 @@ public class ListaTarjeta {
         return contador;
     }
 
-    public void mostrar() {
-        if (this.cabeza == null) {
-            System.out.println("Lista de tarjetas vacia");
+
+    public void ordenarBubbleSort() {
+        if (this.cabeza == null || this.cabeza.siguiente == null) {
             return;
         }
-        NodoTarjeta actual = this.cabeza;
-        while (actual != null) {
-            System.out.println("Tarjeta: " + actual.dato.numeroBinario);
-            actual = actual.siguiente;
-        }
+
+        boolean huboCambio;
+        do {
+            huboCambio = false;
+            NodoTarjeta actual = this.cabeza;
+
+            while (actual.siguiente != null) {
+
+                long numActual = Long.parseLong(actual.dato.numeroBinario, 2);
+                long numSiguiente = Long.parseLong(actual.siguiente.dato.numeroBinario, 2);
+
+                if (numActual > numSiguiente) {
+
+                    Tarjeta temp = actual.dato;
+                    actual.dato = actual.siguiente.dato;
+                    actual.siguiente.dato = temp;
+                    huboCambio = true;
+                }
+                actual = actual.siguiente;
+            }
+        } while (huboCambio);
     }
 }
