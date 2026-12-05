@@ -24,7 +24,11 @@ public class BuscarTarjetaServlet extends HttpServlet {
 
         boolean existe = RepositorioTarjeta.existeTarjeta(codigo);
         PilaServicio historial = RepositorioServicios.obtenerPorTarjeta(codigo);
-        int visitas = RepositorioServicios.contarServiciosTarjeta(codigo);
+        int visitas = RepositorioServicios.contadorCiclo(codigo);
+        boolean proximaGratis = RepositorioServicios.esServicioGratis(codigo);
+
+        request.setAttribute("proximaGratis", proximaGratis);
+        request.setAttribute("codigoBuscado", codigo);
 
         request.setAttribute("codigoBuscado", codigo);
         request.setAttribute("tarjetaExiste", existe);

@@ -41,6 +41,16 @@ public class RepositorioServicios {
         return historial.contarPorTarjeta(numeroTarjeta);
     }
 
+    public static final int SERVICIOS_PARA_GRATIS = 5;
+
+    public static int contadorCiclo(String numeroTarjeta) {
+        return historial.contarPorTarjeta(numeroTarjeta) % SERVICIOS_PARA_GRATIS;
+    }
+
+    public static boolean esServicioGratis(String numeroTarjeta) {
+        return contadorCiclo(numeroTarjeta) == SERVICIOS_PARA_GRATIS - 1;
+    }
+
     public static double obtenerTotalIngresos() {
         return historial.calcularTotalIngresos();
     }

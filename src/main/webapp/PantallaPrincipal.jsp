@@ -49,6 +49,9 @@
         <div>
             <strong style="color: #16a34a;">¡Servicio registrado en el historial!</strong>
             <p style="font-size: 14px; margin-top: 4px;">Se guardó el lavado en la tarjeta <strong><%= tarjetaRegistrada %></strong>.</p>
+            <% if ("1".equals(request.getParameter("gratis"))) { %>
+            <p style="font-size: 14px; margin-top: 4px; color: #16a34a;"><strong>¡Esta fue la 5ta compra será GRATIS!</strong></p>
+            <% } %>
         </div>
         <button type="button" class="btn-principal"
                 onclick="location.href='${pageContext.request.contextPath}/BuscarTarjetaServlet?tarjeta=<%= tarjetaRegistrada %>'">
@@ -82,8 +85,7 @@
             <div class="package-content">
                 <div class="package-top">
                     <h2><%= actual.dato.nombre %></h2>
-                    <span class="package-price">$<%= actual.dato.precio %></span>
-                </div>
+                    <span class="package-price" data-precio="<%= actual.dato.precio %>">$<%= actual.dato.precio %></span>                </div>
                 <p class="package-duration"><strong>Duración:</strong> <%= actual.dato.duracionMinutos %> min</p>
                 <p class="services-title">Descripción:</p>
                 <p style="font-size: 14px; color: #475569; line-height: 1.5;"><%= actual.dato.descripcion %></p>
@@ -118,10 +120,41 @@
                        style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
             </p>
         </div>
+        <p id="aviso-gratis" style="display: none; margin-top: 12px; padding: 10px 14px; border-left: 6px solid #16a34a; background: #f0fdf4; color: #166534; font-weight: bold; border-radius: 6px;">
+            Esta tarjeta ya acumuló 4/5 servicios: ¡esta compra es GRATIS!
+        </p>
     </section>
 </main>
 
 <script>
+    var esGratis = false;
+
+    function actualizarPrecios(gratis) {
+        esGratis = gratis;
+        var etiquetas = document.querySelectorAll('.package-price');
+        for (var i = 0; i < etiquetas.length; i++) {
+            var original = etiquetas[i].getAttribute('data-precio');
+            etiquetas[i].textContent = gratis ? '$0.0 ¡GRATIS!' : '$' + original;
+            etiquetas[i].style.color = gratis ? '#16a34a' : '';
+        }
+        document.getElementById('aviso-gratis').style.display = gratis ? 'block' : 'none';
+    }
+
+    function consultarPromocion() {
+        var tarjeta = document.getElementById('campo-tarjeta').value.trim();
+        if (tarjeta.length !== 8) {
+            actualizarPrecios(false);
+            return;
+        }
+        fetch('${pageContext.request.contextPath}/ConsultarPromocionServlet?tarjeta=' + encodeURIComponent(tarjeta))
+            .then(function (respuesta) { return respuesta.json(); })
+            .then(function (datos) { actualizarPrecios(datos.gratis); })
+            .catch(function () { actualizarPrecios(false); });
+    }
+
+    document.getElementById('campo-tarjeta').addEventListener('input', consultarPromocion);
+
+
     function registrarCompra(paquete, precio) {
         var tarjeta = document.getElementById('campo-tarjeta').value.trim();
         var nombre = document.getElementById('campo-nombre').value.trim();
@@ -133,7 +166,7 @@
         }
 
         document.getElementById('input-paquete').value = paquete;
-        document.getElementById('input-precio').value = precio;
+        document.getElementById('input-precio').value = esGratis ? '0.0' : precio;
         document.getElementById('input-tarjeta').value = tarjeta;
         document.getElementById('input-nombre').value = nombre;
         document.getElementById('input-matriculas').value = matriculas;
