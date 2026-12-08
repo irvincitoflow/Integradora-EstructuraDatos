@@ -1,22 +1,26 @@
 package mx.edu.utez.integradoraestructuradatos.repository;
 
-import mx.edu.utez.integradoraestructuradatos.estructurasDatos.ListaTarjeta;
-import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.Tarjeta;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.*;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.nodos.*;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.*;
+import java.sql.*;
+import java.time.LocalDate;
 
 public class RepositorioTarjeta {
 
     private static ListaTarjeta tarjetas = new ListaTarjeta();
 
     static {
-        Tarjeta t1 = new Tarjeta("00000001");
-        Tarjeta t2 = new Tarjeta("00000010");
-        Tarjeta t3 = new Tarjeta("00000011");
-        Tarjeta t4 = new Tarjeta("00000100");
-
-        tarjetas.insertar(t1);
-        tarjetas.insertar(t2);
-        tarjetas.insertar(t3);
-        tarjetas.insertar(t4);
+        try (Connection c = Conexion.abrir(); ResultSet r = c.createStatement().executeQuery("SELECT * FROM tarjetas")) {
+            while (r.next()) {
+                Tarjeta t = new Tarjeta(r.getString("numero_binario"));
+                t.paquete = r.getString("paquete");
+                t.contador = r.getInt("contador");
+                tarjetas.insertar(t);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo cargar la base de datos", e);
+        }
     }
 
     public static boolean existeTarjeta(String numeroBinario) {
@@ -43,12 +47,46 @@ public class RepositorioTarjeta {
     }
 
     public static void registrar(String numeroBinario) {
+        Conexion.ejecutar("INSERT INTO tarjetas (numero_binario) VALUES (?)", numeroBinario);
         Tarjeta nueva = new Tarjeta(numeroBinario);
         tarjetas.insertar(nueva);
     }
 
     public static boolean eliminar(String numeroBinario) {
+        Conexion.ejecutar("DELETE FROM tarjetas WHERE numero_binario=?", numeroBinario);
         return tarjetas.eliminar(numeroBinario);
+    }
+
+    public static Tarjeta buscar(String numeroBinario) {
+        return tarjetas.busquedaBinaria(numeroBinario);
+    }
+
+    public static boolean acumular(String numeroBinario, String paquete) {
+        Tarjeta t = buscar(numeroBinario);
+        if (!paquete.equals(t.paquete)) {
+            t.paquete = paquete;
+            t.contador = 0;
+        }
+        t.contador = t.contador + 1;
+        boolean gratis = t.contador == 5;
+        if (gratis) {
+            t.contador = 0;
+        }
+        Conexion.ejecutar("UPDATE tarjetas SET paquete=?,contador=? WHERE numero_binario=?", t.paquete, t.contador, numeroBinario);
+        return gratis;
+    }
+
+    public static void recalcular(String numeroBinario, PilaServicio ventas) {
+        Tarjeta t = buscar(numeroBinario);
+        t.paquete = ventas.estaVacia() ? null : ventas.cima.dato.paquete;
+        int seguidas = 0;
+        NodoServicio actual = ventas.cima;
+        while (actual != null && actual.dato.paquete.equals(t.paquete)) {
+            seguidas = seguidas + 1;
+            actual = actual.siguiente;
+        }
+        t.contador = seguidas % 5;
+        Conexion.ejecutar("UPDATE tarjetas SET paquete=?,contador=? WHERE numero_binario=?", t.paquete, t.contador, numeroBinario);
     }
 
     public static ListaTarjeta obtenerTodas() {

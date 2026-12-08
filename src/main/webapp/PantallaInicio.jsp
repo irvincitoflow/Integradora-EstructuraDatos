@@ -28,6 +28,7 @@
 </header>
 
 <main class="main-content">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <div class="card">
         <h1>¡Bienvenido a tu Car Wash!</h1>
         <h2>¿Qué deseas hacer hoy?</h2>
@@ -39,9 +40,11 @@
             <button type="button" class="btn-action" onclick="location.href='${pageContext.request.contextPath}/PantallaPrincipal.jsp'">
                 Registrar venta
             </button>
-            <button type="button" class="btn-action" onclick="location.href='${pageContext.request.contextPath}/GestionPaquetes.jsp'">
-                Gestionar paquetes
-            </button>
+            <% if ("ADMINISTRADOR".equals(session.getAttribute("rol"))) { %>
+<button type="button" class="btn-action" onclick="location.href='GestionPaquetes.jsp'">Gestionar paquetes</button>
+<button type="button" class="btn-action" onclick="location.href='Usuarios.jsp'">Usuarios</button>
+<button type="button" class="btn-action" onclick="location.href='Reportes.jsp'">Reportes</button>
+<% } %>
         </div>
     </div>
 </main>

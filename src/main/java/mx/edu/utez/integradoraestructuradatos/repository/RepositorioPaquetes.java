@@ -1,24 +1,25 @@
 package mx.edu.utez.integradoraestructuradatos.repository;
 
-
-import mx.edu.utez.integradoraestructuradatos.estructurasDatos.ListaDoblePaquetes;
-import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.Paquete;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.*;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.nodos.*;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.*;
+import java.sql.*;
+import java.time.LocalDate;
 
 public class RepositorioPaquetes {
 
     private static ListaDoblePaquetes paquetes = new ListaDoblePaquetes();
 
     static {
-
-        Paquete p1 = new Paquete("Lavado Basico", "Lavado exterior, aspirado interior y brillo en llantas", 120.0, 20);
-        Paquete p2 = new Paquete("Lavado Completo", "Lavado exterior, aspirado profundo, limpieza de tablero y aromatizante", 200.0, 35);
-        Paquete p3 = new Paquete("Encerado Premium", "Lavado completo mas aplicacion de cera protectora y limpieza de motor", 350.0, 60);
-        Paquete p4 = new Paquete("Lavado de Vestiduras", "Lavado profundo de asientos, alfombras y cielo con desinfeccion", 500.0, 90);
-
-        paquetes.insertar(p1);
-        paquetes.insertar(p2);
-        paquetes.insertar(p3);
-        paquetes.insertar(p4);
+        try (Connection c = Conexion.abrir(); ResultSet r = c.createStatement().executeQuery("SELECT * FROM paquetes")) {
+            while (r.next()) {
+                Paquete p = new Paquete(r.getString("nombre"), r.getString("descripcion"), r.getDouble("precio"), r.getInt("duracion_minutos"));
+                p.activo = r.getBoolean("activo");
+                paquetes.insertar(p);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo cargar la base de datos", e);
+        }
     }
 
     public static boolean existePaquete(String nombre) {
@@ -31,6 +32,7 @@ public class RepositorioPaquetes {
     }
 
     public static void registrar(String nombre, String descripcion, double precio, int duracionMinutos) {
+        Conexion.ejecutar("INSERT INTO paquetes (nombre,descripcion,precio,duracion_minutos) VALUES (?,?,?,?)", nombre, descripcion, precio, duracionMinutos);
         Paquete nuevo = new Paquete(nombre, descripcion, precio, duracionMinutos);
         paquetes.insertar(nuevo);
     }
@@ -40,11 +42,19 @@ public class RepositorioPaquetes {
     }
 
     public static boolean actualizar(String nombreOriginal, String nuevoNombre, String nuevaDescripcion, double nuevoPrecio, int nuevaDuracion) {
+        Conexion.ejecutar("UPDATE paquetes SET nombre=?,descripcion=?,precio=?,duracion_minutos=? WHERE nombre=?", nuevoNombre, nuevaDescripcion, nuevoPrecio, nuevaDuracion, nombreOriginal);
         return paquetes.actualizar(nombreOriginal, nuevoNombre, nuevaDescripcion, nuevoPrecio, nuevaDuracion);
     }
 
     public static boolean eliminar(String nombre) {
+        Conexion.ejecutar("DELETE FROM paquetes WHERE nombre=?", nombre);
         return paquetes.eliminar(nombre);
+    }
+
+    public static void cambiarEstado(String nombre) {
+        Paquete p = buscar(nombre);
+        Conexion.ejecutar("UPDATE paquetes SET activo=? WHERE nombre=?", !p.activo, nombre);
+        p.activo = !p.activo;
     }
 
     public static ListaDoblePaquetes obtenerTodos() {

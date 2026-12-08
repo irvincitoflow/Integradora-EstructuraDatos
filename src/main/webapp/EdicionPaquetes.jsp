@@ -31,6 +31,7 @@
 </header>
 
 <main class="contenedor-centrado">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <section class="card-formulario">
         <h2>Editar Paquete</h2>
 
@@ -40,23 +41,23 @@
 
             <div class="campo">
                 <label for="nombre">Nombre del paquete</label>
-                <input type="text" id="nombre" name="nombre" value="<%= paquete.nombre %>" required>
+                <input type="text" id="nombre" name="nombre" minlength="3" maxlength="80" pattern="[A-Za-z0-9\u00C0-\u017F ]+" title="Letras y numeros" readonly value="<%= paquete.nombre %>" required>
             </div>
 
             <div class="fila-doble">
                 <div class="campo">
                     <label for="precio">Precio ($)</label>
-                    <input type="number" step="0.01" id="precio" name="precio" value="<%= paquete.precio %>" required>
+                    <input type="number" step="0.01" id="precio" name="precio" min="1" max="99999" value="<%= paquete.precio %>" required>
                 </div>
                 <div class="campo">
                     <label for="duracion">Duración (minutos)</label>
-                    <input type="number" id="duracion" name="duracion" value="<%= paquete.duracionMinutos %>" required>
+                    <input type="number" id="duracion" name="duracion" min="1" max="999" value="<%= paquete.duracionMinutos %>" required>
                 </div>
             </div>
 
             <div class="campo">
                 <label for="descripcion">Descripción del paquete</label>
-                <textarea id="descripcion" name="descripcion" required><%= paquete.descripcion %></textarea>
+                <textarea id="descripcion" name="descripcion" minlength="5" maxlength="500" required><%= paquete.descripcion %></textarea>
             </div>
 
             <div class="grupo-botones">

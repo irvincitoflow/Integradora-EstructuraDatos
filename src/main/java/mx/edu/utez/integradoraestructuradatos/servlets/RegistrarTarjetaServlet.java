@@ -1,39 +1,23 @@
 package mx.edu.utez.integradoraestructuradatos.servlets;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import mx.edu.utez.integradoraestructuradatos.repository.RepositorioTarjeta;
-
+import mx.edu.utez.integradoraestructuradatos.repository.*;
+import mx.edu.utez.integradoraestructuradatos.estructurasDatos.tda.*;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.*;
+import jakarta.servlet.http.*;
 import java.io.IOException;
+import java.time.LocalDate;
 
 @WebServlet(name = "RegistrarTarjetaServlet", urlPatterns = {"/registrarTarjeta"})
 public class RegistrarTarjetaServlet extends HttpServlet {
-
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        String numeroBinario = request.getParameter("numeroBinario");
-
-        if (numeroBinario != null) {
-            numeroBinario = numeroBinario.trim();
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        String numero = Validar.texto(req, "numeroBinario");
+        if (!numero.matches(Validar.TARJETA)) Validar.volver(req, res, "NuevaTarjeta.jsp", "error", "La tarjeta debe tener 8 digitos, solo 0 y 1.");
+        else if (RepositorioTarjeta.existeTarjeta(numero)) Validar.volver(req, res, "NuevaTarjeta.jsp", "error", "Esa tarjeta ya esta registrada.");
+        else {
+            RepositorioTarjeta.registrar(numero);
+            Validar.volver(req, res, "NuevaTarjeta.jsp", "ok", "Tarjeta " + numero + " registrada.");
         }
-
-        if (!RepositorioTarjeta.esBinarioValido(numeroBinario)) {
-            request.setAttribute("mensajeError", "El numero debe contener exactamente 8 digitos binarios (0 y 1).");
-            request.getRequestDispatcher("NuevaTarjeta.jsp").forward(request, response);
-            return;
-        }
-
-        if (RepositorioTarjeta.existeTarjeta(numeroBinario)) {
-            request.setAttribute("mensajeError", "La tarjeta " + numeroBinario + " ya esta registrada.");
-            request.getRequestDispatcher("NuevaTarjeta.jsp").forward(request, response);
-            return;
-        }
-
-        RepositorioTarjeta.registrar(numeroBinario);
-        request.setAttribute("mensajeExito", "Tarjeta " + numeroBinario + " registrada correctamente.");
-        request.getRequestDispatcher("NuevaTarjeta.jsp").forward(request, response);
     }
 }

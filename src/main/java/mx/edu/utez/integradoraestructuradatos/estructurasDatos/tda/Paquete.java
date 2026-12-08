@@ -5,6 +5,7 @@ public class Paquete {
     public String descripcion;
     public double precio;
     public int duracionMinutos;
+    public boolean activo = true;
 
     public Paquete(String nombre, String descripcion, double precio, int duracionMinutos) {
         this.nombre = nombre;

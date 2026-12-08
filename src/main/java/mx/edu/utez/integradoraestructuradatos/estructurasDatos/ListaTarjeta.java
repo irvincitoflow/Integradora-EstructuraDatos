@@ -16,24 +16,18 @@ public class ListaTarjeta {
 
     public void insertar(Tarjeta nuevaTarjeta) {
         NodoTarjeta nuevoNodo = new NodoTarjeta(nuevaTarjeta);
-
-        if (this.cabeza == null || nuevaTarjeta.numeroBinario.compareTo(this.cabeza.dato.numeroBinario) < 0) {
-            nuevoNodo.siguiente = this.cabeza;
+        if (this.cabeza == null) {
             this.cabeza = nuevoNodo;
-            return;
+        } else {
+            NodoTarjeta actual = this.cabeza;
+            while (actual.siguiente != null) {
+                actual = actual.siguiente;
+            }
+            actual.siguiente = nuevoNodo;
         }
-
-        NodoTarjeta actual = this.cabeza;
-        while (actual.siguiente != null && actual.siguiente.dato.numeroBinario.compareTo(nuevaTarjeta.numeroBinario) < 0) {
-            actual = actual.siguiente;
-        }
-
-        nuevoNodo.siguiente = actual.siguiente;
-        actual.siguiente = nuevoNodo;
+        ordenar();
     }
 
-
-    //hecho por andrew
     public Tarjeta busquedaBinaria(String numeroBinario) {
         int total = contar();
         if (total == 0) {
@@ -117,6 +111,23 @@ public class ListaTarjeta {
         while (actual != null) {
             System.out.println("Tarjeta: " + actual.dato.numeroBinario);
             actual = actual.siguiente;
+        }
+    }
+
+    public void ordenar() {
+        boolean cambio = true;
+        while (cambio) {
+            cambio = false;
+            NodoTarjeta actual = this.cabeza;
+            while (actual != null && actual.siguiente != null) {
+                if (actual.dato.numeroBinario.compareTo(actual.siguiente.dato.numeroBinario) > 0) {
+                    Tarjeta temporal = actual.dato;
+                    actual.dato = actual.siguiente.dato;
+                    actual.siguiente.dato = temporal;
+                    cambio = true;
+                }
+                actual = actual.siguiente;
+            }
         }
     }
 }

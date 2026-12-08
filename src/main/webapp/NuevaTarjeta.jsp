@@ -31,22 +31,11 @@
 </header>
 
 <main class="home-container">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <section class="welcome-header">
         <h1>Registrar Nueva Tarjeta</h1>
         <p>Ingresa un código binario de 8 bits para dar de alta la tarjeta en el sistema</p>
     </section>
-
-    <% if (request.getAttribute("mensajeError") != null) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #dc2626;">
-        <strong style="color: #dc2626;">Error:</strong> <%= request.getAttribute("mensajeError") %>
-    </section>
-    <% } %>
-
-    <% if (request.getAttribute("mensajeExito") != null) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #16a34a;">
-        <strong style="color: #16a34a;">¡Listo!</strong> <%= request.getAttribute("mensajeExito") %>
-    </section>
-    <% } %>
 
     <section class="card client-info-card" style="width: 100%;">
         <h3>Datos de la Tarjeta</h3>

@@ -22,6 +22,11 @@ public class BuscarTarjetaServlet extends HttpServlet {
             codigo = codigo.trim();
         }
 
+        if (codigo == null || !codigo.matches(Validar.TARJETA)) {
+            Validar.volver(request, response, "BuscadorCompras.jsp", "error", "La tarjeta debe tener 8 digitos, solo 0 y 1.");
+            return;
+        }
+
         boolean existe = RepositorioTarjeta.existeTarjeta(codigo);
         PilaServicio historial = RepositorioServicios.obtenerPorTarjeta(codigo);
         int visitas = RepositorioServicios.contarServiciosTarjeta(codigo);

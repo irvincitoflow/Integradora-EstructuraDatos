@@ -10,6 +10,7 @@
 <body>
 
 <main class="login-wrapper">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <!-- Panel Izquierdo: Formulario de Inicio de Sesión -->
     <section class="login-panel">
         <div class="login-box">
@@ -32,12 +33,12 @@
             <form action="LoginServlet" method="post" class="login-form">
                 <div class="form-group">
                     <label for="usuario">Usuario</label>
-                    <input type="text" id="usuario" name="usuario" required autocomplete="username">
+                    <input type="text" id="usuario" name="usuario" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required autocomplete="username">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Contraseña</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                    <input type="password" id="password" name="password" maxlength="20" required autocomplete="current-password">
                 </div>
 
                 <button type="submit" class="btn-login">Iniciar Sesión</button>

@@ -40,6 +40,7 @@
 </header>
 
 <main class="contenedor">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <section class="card-formulario">
         <h2>Crear Paquete</h2>
 
@@ -48,23 +49,23 @@
 
             <div class="campo">
                 <label for="nombre">Nombre del paquete</label>
-                <input type="text" id="nombre" name="nombre" placeholder="Ej. Paquete Premium" required>
+                <input type="text" id="nombre" name="nombre" minlength="3" maxlength="80" pattern="[A-Za-z0-9\u00C0-\u017F ]+" title="Letras y numeros" placeholder="Ej. Paquete Premium" required>
             </div>
 
             <div class="fila-doble">
                 <div class="campo">
                     <label for="precio">Precio ($)</label>
-                    <input type="number" step="0.01" id="precio" name="precio" placeholder="Ej. 250" required>
+                    <input type="number" step="0.01" id="precio" name="precio" min="1" max="99999" placeholder="Ej. 250" required>
                 </div>
                 <div class="campo">
                     <label for="duracion">Duración (minutos)</label>
-                    <input type="number" id="duracion" name="duracion" placeholder="Ej. 45" required>
+                    <input type="number" id="duracion" name="duracion" min="1" max="999" placeholder="Ej. 45" required>
                 </div>
             </div>
 
             <div class="campo">
                 <label for="descripcion">Descripción del paquete</label>
-                <textarea id="descripcion" name="descripcion" placeholder="Ej. Incluye lavado profundo exterior e interior..." required></textarea>
+                <textarea id="descripcion" name="descripcion" minlength="5" maxlength="500" placeholder="Ej. Incluye lavado profundo exterior e interior..." required></textarea>
             </div>
 
             <button type="submit" class="btn-publicar">Publicar Paquete</button>
@@ -72,7 +73,7 @@
     </section>
 
     <section class="lista-paquetes">
-        <h2>Paquetes Activos (<%= totalPaquetes %>)</h2>
+        <h2>Paquetes (<%= totalPaquetes %>)</h2>
         <div>
             <%
                 NodoPaquete actual = lista.cabeza;
@@ -86,6 +87,7 @@
                         <span class="duracion"><%= actual.dato.duracionMinutos %> min</span>
                     </div>
                     <div class="acciones">
+<form action="PaqueteServlet" method="post" style="display:inline"><input type="hidden" name="accion" value="estado"><input type="hidden" name="nombre" value="<%= actual.dato.nombre %>"><button type="submit"><%= actual.dato.activo ? "Desactivar" : "Activar" %></button></form>
                         <button type="button" title="Editar"
                                 onclick="location.href='EdicionPaquetes.jsp?nombre=<%= nombreEncoded %>'">
                             <i class="bi bi-pencil-square"></i>

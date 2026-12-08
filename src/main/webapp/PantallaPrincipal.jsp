@@ -39,31 +39,11 @@
 </header>
 
 <main class="home-container">
+<%@ include file="/WEB-INF/mensaje.jspf" %>
     <section class="welcome-header">
         <h1>Registrar Venta</h1>
         <p>Ingresa los datos del cliente y selecciona el paquete de lavado</p>
     </section>
-
-    <% if ("1".equals(request.getParameter("exito")) && tarjetaRegistrada != null) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #16a34a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div>
-            <strong style="color: #16a34a;">¡Servicio registrado en el historial!</strong>
-            <p style="font-size: 14px; margin-top: 4px;">Se guardó el lavado en la tarjeta <strong><%= tarjetaRegistrada %></strong>.</p>
-        </div>
-        <button type="button" class="btn-principal"
-                onclick="location.href='${pageContext.request.contextPath}/BuscarTarjetaServlet?tarjeta=<%= tarjetaRegistrada %>'">
-            Ver en Buscador de Tarjetas
-        </button>
-    </section>
-    <% } else if ("binario".equals(request.getParameter("error"))) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #dc2626;">
-        <strong style="color: #dc2626;">Tarjeta inválida:</strong> Debe ser un número binario de exactamente 8 dígitos (ej. 00000001).
-    </section>
-    <% } else if ("vacios".equals(request.getParameter("error"))) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #dc2626;">
-        <strong style="color: #dc2626;">Campos incompletos:</strong> Llena nombre, matrículas y tarjeta antes de elegir un paquete.
-    </section>
-    <% } %>
 
     <form id="form-venta" action="${pageContext.request.contextPath}/RegistrarVentaServlet" method="post">
         <input type="hidden" name="paquete" id="input-paquete">
@@ -77,6 +57,7 @@
         <%
             NodoPaquete actual = listaPaquetes.cabeza;
             while (actual != null) {
+                if (actual.dato.activo) {
         %>
         <article class="card package-card">
             <div class="package-content">
@@ -94,6 +75,7 @@
             </button>
         </article>
         <%
+                }
                 actual = actual.siguiente;
             }
         %>
@@ -104,21 +86,23 @@
         <div class="client-details">
             <p>
                 <strong>Nombre del cliente</strong>
-                <input type="text" id="campo-nombre" placeholder="Ej. Carlos Perez" required
+                <input type="text" id="campo-nombre" aria-label="Nombre del cliente" maxlength="60" pattern="[A-Za-z\u00C0-\u017F ]{3,60}" title="Solo letras, de 3 a 60" placeholder="Ej. Carlos Perez" required
                        style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
             </p>
             <p>
                 <strong>Matrículas / Placas</strong>
-                <input type="text" id="campo-matriculas" placeholder="Ej. PXA-123-A" required
+                <input type="text" id="campo-matriculas" aria-label="Placas" maxlength="10" pattern="[A-Za-z0-9\-]{5,10}" title="5 a 10 letras, numeros o guiones" placeholder="Ej. PXA-123-A" required
                        style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
             </p>
             <p>
                 <strong>Número de tarjeta (8 bits)</strong>
-                <input type="text" id="campo-tarjeta" maxlength="8" placeholder="Ej. 00000001" required
+                <input type="text" id="campo-tarjeta" maxlength="8" placeholder="Opcional, ej. 00000001" aria-label="Tarjeta (opcional)" pattern="[01]{8}" title="8 digitos, solo 0 y 1"
                        style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
             </p>
         </div>
     </section>
+<form action="RegistrarVentaServlet" method="post" onsubmit="return confirm('Deshacer la ultima venta?')">
+<input type="hidden" name="accion" value="deshacer"><button type="submit" class="btn-logout">Deshacer ultima venta</button></form>
 </main>
 
 <script>
@@ -127,11 +111,12 @@
         var nombre = document.getElementById('campo-nombre').value.trim();
         var matriculas = document.getElementById('campo-matriculas').value.trim();
 
-        if (!nombre || !matriculas || !tarjeta) {
-            alert('Por favor ingresa nombre del cliente, matrículas y número de tarjeta antes de seleccionar un paquete.');
-            return;
+        var campos = ['campo-nombre', 'campo-matriculas', 'campo-tarjeta'];
+        for (var i = 0; i < campos.length; i++) {
+            if (!document.getElementById(campos[i]).reportValidity()) {
+                return;
+            }
         }
-
         document.getElementById('input-paquete').value = paquete;
         document.getElementById('input-precio').value = precio;
         document.getElementById('input-tarjeta').value = tarjeta;
