@@ -8,3 +8,5 @@ public class Tarjeta {
         this.numeroBinario = numeroBinario;
     }
 }
+
+//falta el push de tarjetas

@@ -32,6 +32,8 @@ public class ListaTarjeta {
         actual.siguiente = nuevoNodo;
     }
 
+
+    //hecho por andrew
     public Tarjeta busquedaBinaria(String numeroBinario) {
         int total = contar();
         if (total == 0) {
