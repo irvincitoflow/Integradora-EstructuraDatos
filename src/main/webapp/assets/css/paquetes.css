@@ -44,7 +44,7 @@ body {
     gap: 8px;
 }
 
-/* Estructura principal de 2 columnas */
+/* Formulario y lista */
 .contenedor {
     max-width: 1100px;
     margin: 40px auto;
@@ -55,7 +55,6 @@ body {
     align-items: start;
 }
 
-/* Tarjeta del formulario */
 .card-formulario {
     background-color: #ffffff;
     border-radius: 18px;
@@ -103,7 +102,7 @@ body {
     gap: 15px;
 }
 
-/* Checkboxes circulares */
+/* Checkboxes de servicios */
 .servicios-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -154,7 +153,7 @@ body {
     opacity: 0.92;
 }
 
-/* Lista de paquetes activos */
+/* Lista de paquetes */
 .lista-paquetes h2 {
     color: #ffffff;
     font-size: 1.65rem;
@@ -217,13 +216,13 @@ body {
     gap: 8px;
 }
 
-/* Adaptación básica para pantallas pequeñas */
 @media (max-width: 800px) {
     .contenedor {
         grid-template-columns: 1fr;
     }
 }
-/* Contenedor centrado para pantallas individuales (Editar y Logout) */
+
+/* Pantallas de edición y cierre de sesión */
 .contenedor-centrado {
     max-width: 520px;
     margin: 50px auto;
@@ -307,7 +306,7 @@ body {
     opacity: 0.92;
 }
 
-/* Alertas ligeras de confirmación (Publicar y Eliminar) */
+/* Confirmación de eliminación */
 .alerta-overlay {
     display: none;
     position: fixed;
@@ -341,4 +340,15 @@ body {
     font-size: 0.9rem;
     color: #4b5563;
     line-height: 1.4;
+}
+
+.aviso-gestion-paquetes {
+    max-width: 1100px;
+    min-height: 44px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+}
+
+.aviso-gestion-paquetes + .contenedor {
+    margin-top: 20px;
 }
