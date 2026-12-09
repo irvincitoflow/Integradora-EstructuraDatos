@@ -27,11 +27,19 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css">
 
     <style>
+        .campo-venta {
+            width: 100%;
+            padding: 8px 10px;
+            margin-top: 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
         .seleccion-paquete {
             position: relative;
             display: block;
-            text-align: center;
             margin-top: 12px;
+            text-align: center;
         }
 
         .seleccion-paquete input {
@@ -58,20 +66,16 @@
             outline-offset: 3px;
         }
 
-        .campo-venta {
-            width: 100%;
-            padding: 8px 10px;
-            margin-top: 4px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+        .acciones-venta {
+            margin-top: 0;
         }
 
         .confirmacion-venta {
             position: fixed;
             inset: 0;
-            margin: auto;
             width: min(440px, calc(100% - 32px));
             height: fit-content;
+            margin: auto;
             border: 0;
             color: #121826;
         }
@@ -86,8 +90,8 @@
 
         .confirmacion-venta .client-actions {
             flex-wrap: wrap;
-            gap: 12px;
             align-items: center;
+            gap: 12px;
         }
 
         .btn-principal:disabled {
@@ -98,16 +102,18 @@
 </head>
 
 <body>
+
 <header class="navbar">
     <div class="user-info">
-        <i class="bi bi-person-circle avatar-icon"></i>
+        <i class="bi bi-person-circle avatar-icon" aria-hidden="true"></i>
         <span><%= Validar.h(session.getAttribute("usuarioLogueado")) %></span>
     </div>
 
     <div style="display: flex; gap: 10px;">
         <button type="button" class="btn-logout" style="background-color: #2563eb;"
                 onclick="location.href='${pageContext.request.contextPath}/NuevaTarjeta.jsp'">
-            <i class="bi bi-credit-card-2-front"></i> Nueva Tarjeta
+            <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+            Nueva Tarjeta
         </button>
 
         <button type="button" class="btn-logout" style="background-color: #475569;"
@@ -117,7 +123,8 @@
 
         <button type="button" class="btn-logout"
                 onclick="location.href='${pageContext.request.contextPath}/Logout.jsp'">
-            Cerrar Sesión <i class="bi bi-box-arrow-right"></i>
+            Cerrar Sesión
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
         </button>
     </div>
 </header>
@@ -127,12 +134,50 @@
 
     <section class="welcome-header">
         <h1>Registrar Venta</h1>
-        <p>Selecciona un paquete y captura los datos del cliente.</p>
+        <p>Captura los datos del cliente y selecciona el paquete de lavado.</p>
     </section>
 
     <form id="form-venta"
           action="${pageContext.request.contextPath}/RegistrarVentaServlet"
-          method="post"></form>
+          method="post">
+        <input type="hidden" name="accion" value="registrar">
+    </form>
+
+    <section class="card client-info-card">
+        <h3>Información del Cliente y Vehículo</h3>
+
+        <div class="client-details">
+            <p>
+                <label for="campo-nombre"><strong>Nombre del cliente</strong></label>
+                <input type="text" id="campo-nombre" class="campo-venta"
+                       form="form-venta" name="nombreCliente"
+                       minlength="3" maxlength="60" pattern="[\p{L} ]{3,60}"
+                       title="De 3 a 60 caracteres, con letras y espacios"
+                       placeholder="Ej. Carlos Pérez" required>
+            </p>
+
+            <p>
+                <label for="campo-matriculas"><strong>Matrículas / Placas</strong></label>
+                <input type="text" id="campo-matriculas" class="campo-venta"
+                       form="form-venta" name="matriculas"
+                       minlength="5" maxlength="10" pattern="[A-Za-z0-9\-]{5,10}"
+                       title="De 5 a 10 caracteres, con letras, números o guiones"
+                       placeholder="Ej. PXA-123-A" required>
+            </p>
+
+            <p>
+                <label for="campo-tarjeta">
+                    <strong>Tarjeta de fidelidad (opcional)</strong>
+                </label>
+                <input type="text" id="campo-tarjeta" class="campo-venta"
+                       form="form-venta" name="tarjeta" inputmode="numeric"
+                       maxlength="8" pattern="[01]{8}"
+                       title="8 dígitos, solo 0 y 1"
+                       placeholder="Ej. 00000001"
+                       value="<%= tarjetaRegistrada %>">
+            </p>
+        </div>
+    </section>
 
     <section class="packages-grid" aria-label="Paquetes disponibles">
         <%
@@ -177,66 +222,30 @@
     <p class="welcome-header">No hay paquetes activos disponibles.</p>
     <% } %>
 
-    <section class="card client-info-card">
-        <h3>Información del Cliente y Vehículo</h3>
-
-        <div class="client-details">
-            <p>
-                <label for="campo-nombre"><strong>Nombre del cliente</strong></label>
-                <input type="text" id="campo-nombre" class="campo-venta"
-                       form="form-venta" name="nombreCliente"
-                       minlength="3" maxlength="60" pattern="[\p{L} ]{3,60}"
-                       title="De 3 a 60 caracteres, con letras y espacios"
-                       placeholder="Ej. Carlos Pérez" required>
-            </p>
-
-            <p>
-                <label for="campo-matriculas"><strong>Matrículas / Placas</strong></label>
-                <input type="text" id="campo-matriculas" class="campo-venta"
-                       form="form-venta" name="matriculas"
-                       minlength="5" maxlength="10" pattern="[A-Za-z0-9\-]{5,10}"
-                       title="De 5 a 10 caracteres, con letras, números o guiones"
-                       placeholder="Ej. PXA-123-A" required>
-            </p>
-
-            <p>
-                <label for="campo-tarjeta"><strong>Tarjeta de fidelidad (opcional)</strong></label>
-                <input type="text" id="campo-tarjeta" class="campo-venta"
-                       form="form-venta" name="tarjeta" inputmode="numeric"
-                       maxlength="8" pattern="[01]{8}"
-                       title="8 dígitos, solo 0 y 1"
-                       placeholder="Ej. 00000001"
-                       value="<%= tarjetaRegistrada %>">
-            </p>
-        </div>
-
-        <div class="client-actions">
-            <button type="submit" form="form-venta" class="btn-principal"
-                    <%= totalActivos == 0 ? "disabled" : "" %>>
-                Proceder con la venta
-            </button>
-        </div>
-    </section>
-
-    <form action="${pageContext.request.contextPath}/RegistrarVentaServlet"
-          method="post" onsubmit="return confirm('¿Deshacer la última venta?')">
-        <input type="hidden" name="accion" value="deshacer">
-        <button type="submit" class="btn-logout">Deshacer última venta</button>
-    </form>
+    <div class="client-actions acciones-venta">
+        <button type="submit" form="form-venta" class="btn-principal"
+                <%= totalActivos == 0 ? "disabled" : "" %>>
+            Proceder con la venta
+        </button>
+    </div>
 </main>
 
 <dialog id="confirmacion-venta" class="card confirmacion-venta"
         aria-labelledby="titulo-confirmacion">
     <h2 id="titulo-confirmacion">Confirmar venta</h2>
+
     <p><strong>Paquete:</strong> <span id="confirmacion-paquete"></span></p>
     <p><strong>Precio del paquete:</strong> $<span id="confirmacion-precio"></span></p>
-    <p id="nota-tarjeta" hidden>La cortesía, si aplica, se calcula al registrar la venta.</p>
+    <p id="nota-tarjeta" hidden>
+        Si aplica una cortesía por tarjeta, se calcula al registrar la venta.
+    </p>
 
     <div class="client-actions">
         <button type="button" id="volver-venta" class="btn-logout"
-                style="background-color: #475569;">
+                style="background-color: #475569;" autofocus>
             Volver
         </button>
+
         <button type="submit" id="confirmar-venta" form="form-venta" class="btn-principal">
             Confirmar venta
         </button>
@@ -276,5 +285,6 @@
         dialogoVenta.close();
     });
 </script>
+
 </body>
 </html>
