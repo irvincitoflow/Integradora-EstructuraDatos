@@ -9,17 +9,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Nueva Tarjeta</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css?v=2">
 </head>
 <body>
 
 <header class="navbar">
     <div class="user-info">
         <i class="bi bi-person-circle avatar-icon"></i>
-        <span>${usuarioLogueado}</span>
+        <div class="user-details">
+            <span class="user-name">${sessionScope.usuarioLogueado}</span>
+            <span class="user-role">${sessionScope.rol}</span>
+        </div>
     </div>
-    <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn-logout" style="background-color: #475569;"
+    <div class="nav-buttons">
+        <button type="button" class="btn-inicio"
                 onclick="location.href='${pageContext.request.contextPath}/PantallaPrincipal.jsp'">
             <i class="bi bi-arrow-left"></i> Volver a Ventas
         </button>
@@ -31,7 +34,7 @@
 </header>
 
 <main class="home-container">
-<%@ include file="/WEB-INF/mensaje.jspf" %>
+    <%@ include file="/WEB-INF/mensaje.jspf" %>
     <section class="welcome-header">
         <h1>Registrar Nueva Tarjeta</h1>
         <p>Ingresa un código binario de 8 bits para dar de alta la tarjeta en el sistema</p>
@@ -72,8 +75,8 @@
                 while (actual != null) {
             %>
             <span style="background-color: #f1f5f9; color: #0f172a; padding: 8px 14px; border-radius: 8px; font-family: monospace; font-weight: bold; border: 1px solid #cbd5e1;">
-                    <i class="bi bi-credit-card"></i> <%= actual.dato.numeroBinario %>
-                </span>
+                <i class="bi bi-credit-card"></i> <%= actual.dato.numeroBinario %>
+            </span>
             <%
                     actual = actual.siguiente;
                 }
