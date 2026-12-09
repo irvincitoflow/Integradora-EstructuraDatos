@@ -28,6 +28,7 @@ public class ListaUsuario {
             }
             actual.siguiente = nuevoNodo;
         }
+        ordenar();
     }
 
     public Usuario buscar(String nombreUsuario) {
@@ -98,6 +99,23 @@ public class ListaUsuario {
         while (actual != null) {
             System.out.println("Usuario: " + actual.dato.usuario + " | Contrasena: " + actual.dato.contrasena);
             actual = actual.siguiente;
+        }
+    }
+
+    public void ordenar() {
+        boolean cambio = true;
+        while (cambio) {
+            cambio = false;
+            NodoUsuario actual = this.cabeza;
+            while (actual != null && actual.siguiente != null) {
+                if (actual.dato.usuario.compareToIgnoreCase(actual.siguiente.dato.usuario) > 0) {
+                    Usuario temporal = actual.dato;
+                    actual.dato = actual.siguiente.dato;
+                    actual.siguiente.dato = temporal;
+                    cambio = true;
+                }
+                actual = actual.siguiente;
+            }
         }
     }
 }

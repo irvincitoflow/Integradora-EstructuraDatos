@@ -22,16 +22,77 @@ body {
 .user-info {
     display: flex;
     align-items: center;
-    gap: 10px;
-    color: white;
+    gap: 12px;
+    color: #121826;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
     font-weight: bold;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #121826;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .avatar-icon {
-    font-size: 36px;
+    font-size: 38px;
     color: white;
     display: flex;
     align-items: center;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-tarjeta {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-tarjeta:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-inicio {
+    background-color: #475569;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-inicio:hover {
+    background-color: #334155;
 }
 
 .btn-logout {

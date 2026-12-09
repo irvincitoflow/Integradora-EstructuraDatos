@@ -16,10 +16,16 @@ public class ListaTarjeta {
 
     public void insertar(Tarjeta nuevaTarjeta) {
         NodoTarjeta nuevoNodo = new NodoTarjeta(nuevaTarjeta);
-        nuevoNodo.siguiente = this.cabeza;
-        this.cabeza = nuevoNodo;
-
-        ordenarBubbleSort();
+        if (this.cabeza == null) {
+            this.cabeza = nuevoNodo;
+        } else {
+            NodoTarjeta actual = this.cabeza;
+            while (actual.siguiente != null) {
+                actual = actual.siguiente;
+            }
+            actual.siguiente = nuevoNodo;
+        }
+        ordenar();
     }
 
     public Tarjeta busquedaBinaria(String numeroBinario) {
@@ -96,31 +102,35 @@ public class ListaTarjeta {
         return contador;
     }
 
-
-    public void ordenarBubbleSort() {
-        if (this.cabeza == null || this.cabeza.siguiente == null) {
+    public void mostrar() {
+        if (this.cabeza == null) {
+            System.out.println("Lista de tarjetas vacia");
             return;
         }
+        NodoTarjeta actual = this.cabeza;
+        while (actual != null) {
+            System.out.println("Tarjeta: " + actual.dato.numeroBinario);
+            actual = actual.siguiente;
+        }
+    }
 
-        boolean huboCambio;
-        do {
-            huboCambio = false;
+    public void ordenar() {
+        boolean cambio = true;
+        while (cambio) {
+            cambio = false;
             NodoTarjeta actual = this.cabeza;
+            while (actual != null && actual.siguiente != null) {
+                int decimalActual = Integer.parseInt(actual.dato.numeroBinario, 2);
+                int decimalSiguiente = Integer.parseInt(actual.siguiente.dato.numeroBinario, 2);
 
-            while (actual.siguiente != null) {
-
-                long numActual = Long.parseLong(actual.dato.numeroBinario, 2);
-                long numSiguiente = Long.parseLong(actual.siguiente.dato.numeroBinario, 2);
-
-                if (numActual > numSiguiente) {
-
-                    Tarjeta temp = actual.dato;
+                if (decimalActual > decimalSiguiente) {
+                    Tarjeta temporal = actual.dato;
                     actual.dato = actual.siguiente.dato;
-                    actual.siguiente.dato = temp;
-                    huboCambio = true;
+                    actual.siguiente.dato = temporal;
+                    cambio = true;
                 }
                 actual = actual.siguiente;
             }
-        } while (huboCambio);
+        }
     }
 }

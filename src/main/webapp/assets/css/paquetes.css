@@ -22,13 +22,59 @@ body {
 .user-info {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     color: #121826;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
     font-weight: bold;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #121826;
+}
+
+.user-role {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .avatar-icon {
-    font-size: 1.8rem;
+    font-size: 38px;
+    color: white;
+    display: flex;
+    align-items: center;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-inicio {
+    background-color: #475569;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease;
+}
+
+.btn-inicio:hover {
+    background-color: #334155;
 }
 
 .btn-logout {
@@ -44,7 +90,7 @@ body {
     gap: 8px;
 }
 
-/* Estructura principal de 2 columnas */
+/* Formulario y lista */
 .contenedor {
     max-width: 1100px;
     margin: 40px auto;
@@ -55,7 +101,6 @@ body {
     align-items: start;
 }
 
-/* Tarjeta del formulario */
 .card-formulario {
     background-color: #ffffff;
     border-radius: 18px;
@@ -81,7 +126,8 @@ body {
 
 .campo input[type="text"],
 .campo input[type="number"],
-.campo textarea {
+.campo textarea,
+.campo select {
     width: 100%;
     background-color: #dfe4ec;
     border: none;
@@ -89,6 +135,12 @@ body {
     padding: 10px 16px;
     font-size: 0.95rem;
     outline: none;
+    color: #121826;
+}
+
+.campo input[readonly] {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 .campo textarea {
@@ -103,7 +155,7 @@ body {
     gap: 15px;
 }
 
-/* Checkboxes circulares */
+/* Checkboxes de servicios */
 .servicios-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -154,7 +206,7 @@ body {
     opacity: 0.92;
 }
 
-/* Lista de paquetes activos */
+/* Lista de paquetes */
 .lista-paquetes h2 {
     color: #ffffff;
     font-size: 1.65rem;
@@ -217,13 +269,55 @@ body {
     gap: 8px;
 }
 
-/* Adaptación básica para pantallas pequeñas */
+/* Tabla de usuarios */
+.tabla-usuarios {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabla-usuarios th,
+.tabla-usuarios td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.tabla-usuarios th {
+    font-weight: 600;
+    color: #121826;
+}
+
+.tabla-usuarios details summary {
+    cursor: pointer;
+    color: #475569;
+    font-weight: 600;
+}
+
+.btn-editar-tabla {
+    display: inline-block;
+    background-color: #dfe4ec;
+    color: #121826;
+    text-decoration: none;
+    padding: 5px 14px;
+    border-radius: 15px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-editar-tabla:hover {
+    background-color: #F97316;
+    color: #ffffff;
+}
+
 @media (max-width: 800px) {
     .contenedor {
         grid-template-columns: 1fr;
     }
 }
-/* Contenedor centrado para pantallas individuales (Editar y Logout) */
+
+/* Pantallas de edición y cierre de sesión */
 .contenedor-centrado {
     max-width: 520px;
     margin: 50px auto;
@@ -307,7 +401,7 @@ body {
     opacity: 0.92;
 }
 
-/* Alertas ligeras de confirmación (Publicar y Eliminar) */
+/* Confirmación de eliminación */
 .alerta-overlay {
     display: none;
     position: fixed;
@@ -341,4 +435,15 @@ body {
     font-size: 0.9rem;
     color: #4b5563;
     line-height: 1.4;
+}
+
+.aviso-gestion-paquetes {
+    max-width: 1100px;
+    min-height: 44px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+}
+
+.aviso-gestion-paquetes + .contenedor {
+    margin-top: 20px;
 }

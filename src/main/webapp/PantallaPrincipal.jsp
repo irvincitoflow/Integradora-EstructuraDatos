@@ -2,177 +2,461 @@
 <%@ page import="mx.edu.utez.integradoraestructuradatos.repository.RepositorioPaquetes" %>
 <%@ page import="mx.edu.utez.integradoraestructuradatos.estructurasDatos.ListaDoblePaquetes" %>
 <%@ page import="mx.edu.utez.integradoraestructuradatos.estructurasDatos.nodos.NodoPaquete" %>
+<%@ page import="mx.edu.utez.integradoraestructuradatos.servlets.Validar" %>
+
 <%
-    String tarjetaRegistrada = request.getParameter("tarjeta");
     ListaDoblePaquetes listaPaquetes = RepositorioPaquetes.obtenerTodos();
+    String tarjetaRegistrada = request.getParameter("tarjeta");
+
+    if (tarjetaRegistrada == null || !tarjetaRegistrada.matches("[01]{8}")) {
+        tarjetaRegistrada = "";
+    }
+
+    int totalActivos = 0;
 %>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inicio - Selección de Paquetes</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/inicio.css">
+    <title>Registrar Venta</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css">
+
+    <style>
+        .campo-venta {
+            width: 100%;
+            margin-top: 4px;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .seleccion-paquete {
+            position: relative;
+            display: block;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .seleccion-paquete input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .seleccion-paquete .texto-seleccionado,
+        .seleccion-paquete input:checked ~ .texto-seleccionar {
+            display: none;
+        }
+
+        .seleccion-paquete input:checked ~ .texto-seleccionado {
+            display: inline;
+        }
+
+        .seleccion-paquete:has(input:checked) {
+            background-color: #ea580c;
+            box-shadow: 0 0 0 2px #121826;
+        }
+
+        .seleccion-paquete:has(input:focus-visible) {
+            outline: 2px solid #121826;
+            outline-offset: 3px;
+        }
+
+        .acciones-venta {
+            margin-top: 0;
+        }
+
+        .confirmacion-venta {
+            position: fixed;
+            inset: 0;
+            width: min(440px, calc(100% - 32px));
+            height: fit-content;
+            margin: auto;
+            border: 0;
+            color: #121826;
+        }
+
+        .confirmacion-venta::backdrop {
+            background-color: rgba(18, 24, 38, 0.78);
+        }
+
+        .confirmacion-venta p {
+            margin-top: 12px;
+        }
+
+        .confirmacion-venta .client-actions {
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .aviso-cortesia {
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #def3e3;
+            color: #14532d;
+        }
+
+        .btn-principal:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+    </style>
+    <style>
+        #carwash-topbar {
+            box-sizing: border-box;
+            display: flex;
+            flex-flow: row nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 68px;
+            padding: 15px 40px;
+            background-color: #717582;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #carwash-topbar .carwash-identidad {
+            display: flex;
+            flex: 0 1 auto;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        #carwash-topbar .carwash-avatar {
+            flex: 0 0 auto;
+            font-size: 38px;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        #carwash-topbar .carwash-datos {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        #carwash-topbar .carwash-nombre {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #121826;
+            overflow-wrap: anywhere;
+        }
+
+        #carwash-topbar .carwash-rol {
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #e2e8f0;
+        }
+
+        #carwash-topbar .carwash-acciones {
+            display: flex;
+            flex: 0 0 auto;
+            flex-flow: row nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        #carwash-topbar .carwash-boton {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 5px;
+            background-color: #f97316;
+            color: #ffffff;
+            font: inherit;
+            font-size: 0.875rem;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        #carwash-topbar .carwash-boton-inicio {
+            background-color: #475569;
+        }
+
+        #carwash-topbar .carwash-boton-tarjeta {
+            background-color: #2563eb;
+        }
+
+        #carwash-topbar .carwash-boton:hover {
+            filter: brightness(0.94);
+        }
+
+        @media (max-width: 600px) {
+            #carwash-topbar {
+                flex-wrap: wrap;
+                padding: 12px 16px;
+            }
+
+            #carwash-topbar .carwash-acciones {
+                flex: 0 1 auto;
+                flex-wrap: wrap;
+                max-width: 100%;
+                gap: 8px;
+            }
+
+            #carwash-topbar .carwash-boton {
+                padding: 8px 12px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<header class="navbar">
-    <div class="user-info">
-        <i class="bi bi-person-circle avatar-icon"></i>
-        <span>${usuarioLogueado}</span>
+<header id="carwash-topbar">
+    <div class="carwash-identidad">
+        <i class="bi bi-person-circle carwash-avatar" aria-hidden="true"></i>
+
+        <div class="carwash-datos">
+            <span class="carwash-nombre"><%= Validar.h(session.getAttribute("usuarioLogueado")) %></span>
+            <span class="carwash-rol"><%= Validar.h(session.getAttribute("rol")) %></span>
+        </div>
     </div>
-    <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn-logout" style="background-color: #2563eb;"
+
+    <nav class="carwash-acciones" aria-label="Navegación principal">
+        <button type="button" class="carwash-boton carwash-boton-tarjeta"
                 onclick="location.href='${pageContext.request.contextPath}/NuevaTarjeta.jsp'">
-            <i class="bi bi-credit-card-2-front"></i> Nueva Tarjeta
+            <i class="bi bi-credit-card-2-front" aria-hidden="true"></i> Nueva Tarjeta
         </button>
-        <button type="button" class="btn-logout" style="background-color: #475569;"
+
+        <button type="button" class="carwash-boton carwash-boton-inicio"
                 onclick="location.href='${pageContext.request.contextPath}/PantallaInicio.jsp'">
             Inicio
         </button>
-        <button type="button" class="btn-logout"
+
+        <button type="button" class="carwash-boton"
                 onclick="location.href='${pageContext.request.contextPath}/Logout.jsp'">
-            Cerrar Sesion <i class="bi bi-box-arrow-right ms-1"></i>
+            Cerrar Sesión <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
         </button>
-    </div>
+    </nav>
 </header>
 
 <main class="home-container">
+    <%@ include file="/WEB-INF/mensaje.jspf" %>
+
     <section class="welcome-header">
         <h1>Registrar Venta</h1>
-        <p>Ingresa los datos del cliente y selecciona el paquete de lavado</p>
+        <p>Captura los datos del cliente y selecciona el paquete de lavado.</p>
     </section>
 
-    <% if ("1".equals(request.getParameter("exito")) && tarjetaRegistrada != null) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #16a34a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div>
-            <strong style="color: #16a34a;">¡Servicio registrado en el historial!</strong>
-            <p style="font-size: 14px; margin-top: 4px;">Se guardó el lavado en la tarjeta <strong><%= tarjetaRegistrada %></strong>.</p>
-            <% if ("1".equals(request.getParameter("gratis"))) { %>
-            <p style="font-size: 14px; margin-top: 4px; color: #16a34a;"><strong>¡Esta fue la 5ta compra será GRATIS!</strong></p>
-            <% } %>
-        </div>
-        <button type="button" class="btn-principal"
-                onclick="location.href='${pageContext.request.contextPath}/BuscarTarjetaServlet?tarjeta=<%= tarjetaRegistrada %>'">
-            Ver en Buscador de Tarjetas
-        </button>
-    </section>
-    <% } else if ("binario".equals(request.getParameter("error"))) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #dc2626;">
-        <strong style="color: #dc2626;">Tarjeta inválida:</strong> Debe ser un número binario de exactamente 8 dígitos (ej. 00000001).
-    </section>
-    <% } else if ("vacios".equals(request.getParameter("error"))) { %>
-    <section class="card" style="width: 100%; border-left: 6px solid #dc2626;">
-        <strong style="color: #dc2626;">Campos incompletos:</strong> Llena nombre, matrículas y tarjeta antes de elegir un paquete.
-    </section>
-    <% } %>
-
-    <form id="form-venta" action="${pageContext.request.contextPath}/RegistrarVentaServlet" method="post">
-        <input type="hidden" name="paquete" id="input-paquete">
-        <input type="hidden" name="precio" id="input-precio">
-        <input type="hidden" name="tarjeta" id="input-tarjeta">
-        <input type="hidden" name="nombreCliente" id="input-nombre">
-        <input type="hidden" name="matriculas" id="input-matriculas">
+    <form id="form-venta"
+          action="${pageContext.request.contextPath}/RegistrarVentaServlet"
+          method="post">
+        <input type="hidden" name="accion" value="registrar">
     </form>
 
-    <section class="packages-grid">
+    <section class="card client-info-card">
+        <h3>Información del Cliente y Vehículo</h3>
+
+        <div class="client-details">
+            <p>
+                <label for="campo-nombre"><strong>Nombre del cliente</strong></label>
+                <input type="text" id="campo-nombre" class="campo-venta"
+                       form="form-venta" name="nombreCliente"
+                       minlength="3" maxlength="60" pattern="[\p{L} ]{3,60}"
+                       title="De 3 a 60 caracteres, con letras y espacios"
+                       placeholder="Ej. Carlos Pérez" required>
+            </p>
+
+            <p>
+                <label for="campo-matriculas"><strong>Matrículas / Placas</strong></label>
+                <input type="text" id="campo-matriculas" class="campo-venta"
+                       form="form-venta" name="matriculas"
+                       minlength="5" maxlength="10" pattern="[A-Za-z0-9\-]{5,10}"
+                       title="De 5 a 10 caracteres, con letras, números o guiones"
+                       placeholder="Ej. PXA-123-A" required>
+            </p>
+
+            <p>
+                <label for="campo-tarjeta">
+                    <strong>Tarjeta de fidelidad (opcional)</strong>
+                </label>
+                <input type="text" id="campo-tarjeta" class="campo-venta"
+                       form="form-venta" name="tarjeta" inputmode="numeric"
+                       maxlength="8" pattern="[01]{8}"
+                       title="8 dígitos, solo 0 y 1"
+                       placeholder="Ej. 00000001"
+                       value="<%= tarjetaRegistrada %>">
+            </p>
+        </div>
+    </section>
+
+    <section class="packages-grid" aria-label="Paquetes disponibles">
         <%
-            NodoPaquete actual = listaPaquetes.cabeza;
-            while (actual != null) {
+            for (NodoPaquete actual = listaPaquetes.cabeza; actual != null; actual = actual.siguiente) {
+                if (!actual.dato.activo) {
+                    continue;
+                }
+
+                totalActivos++;
+                String nombrePaquete = Validar.h(actual.dato.nombre);
         %>
         <article class="card package-card">
             <div class="package-content">
                 <div class="package-top">
-                    <h2><%= actual.dato.nombre %></h2>
-                    <span class="package-price" data-precio="<%= actual.dato.precio %>">$<%= actual.dato.precio %></span>                </div>
-                <p class="package-duration"><strong>Duración:</strong> <%= actual.dato.duracionMinutos %> min</p>
+                    <h2><%= nombrePaquete %></h2>
+                    <span class="package-price">$<%= actual.dato.precio %></span>
+                </div>
+
+                <p class="package-duration">
+                    <strong>Duración:</strong> <%= actual.dato.duracionMinutos %> min
+                </p>
+
                 <p class="services-title">Descripción:</p>
-                <p style="font-size: 14px; color: #475569; line-height: 1.5;"><%= actual.dato.descripcion %></p>
+                <p style="font-size: 14px; color: #475569; line-height: 1.5;">
+                    <%= Validar.h(actual.dato.descripcion) %>
+                </p>
             </div>
-            <button type="button" class="btn-principal btn-select"
-                    onclick="registrarCompra('<%= actual.dato.nombre %>', '<%= actual.dato.precio %>')">
-                Seleccionar
-            </button>
+
+            <label class="btn-principal btn-select seleccion-paquete">
+                <input type="radio"
+                       form="form-venta" name="paquete" value="<%= nombrePaquete %>"
+                       aria-label="Seleccionar <%= nombrePaquete %>" required>
+                <span class="texto-seleccionar">Seleccionar</span>
+                <span class="texto-seleccionado">Seleccionado</span>
+            </label>
         </article>
-        <%
-                actual = actual.siguiente;
-            }
-        %>
+        <% } %>
     </section>
 
-    <section class="card client-info-card">
-        <h3>Información del Cliente y Vehículo</h3>
-        <div class="client-details">
-            <p>
-                <strong>Nombre del cliente</strong>
-                <input type="text" id="campo-nombre" placeholder="Ej. Carlos Perez" required
-                       style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
-            </p>
-            <p>
-                <strong>Matrículas / Placas</strong>
-                <input type="text" id="campo-matriculas" placeholder="Ej. PXA-123-A" required
-                       style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
-            </p>
-            <p>
-                <strong>Número de tarjeta (8 bits)</strong>
-                <input type="text" id="campo-tarjeta" maxlength="8" placeholder="Ej. 00000001" required
-                       style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
-            </p>
-        </div>
-        <p id="aviso-gratis" style="display: none; margin-top: 12px; padding: 10px 14px; border-left: 6px solid #16a34a; background: #f0fdf4; color: #166534; font-weight: bold; border-radius: 6px;">
-            Esta tarjeta ya acumuló 4/5 servicios: ¡esta compra es GRATIS!
-        </p>
-    </section>
+    <% if (totalActivos == 0) { %>
+    <p class="welcome-header">No hay paquetes activos disponibles.</p>
+    <% } %>
+
+    <div class="client-actions acciones-venta">
+        <button type="submit" form="form-venta" class="btn-principal"
+                <%= totalActivos == 0 ? "disabled" : "" %>>
+            Proceder con la venta
+        </button>
+    </div>
 </main>
 
+<dialog id="confirmacion-venta" class="card confirmacion-venta"
+        aria-labelledby="titulo-confirmacion">
+    <h2 id="titulo-confirmacion">Revisa tu venta</h2>
+
+    <p><strong>Paquete:</strong> <span id="confirmacion-paquete"></span></p>
+    <p><strong>Total a cobrar:</strong> <span id="confirmacion-total">—</span></p>
+    <p id="nota-tarjeta" role="status"></p>
+
+    <div class="client-actions">
+        <button type="button" id="volver-venta" class="btn-logout"
+                style="background-color: #475569;" autofocus>
+            Volver
+        </button>
+
+        <button type="submit" id="confirmar-venta" form="form-venta"
+                class="btn-principal" disabled>
+            Confirmar venta
+        </button>
+    </div>
+</dialog>
+
 <script>
-    var esGratis = false;
+    const formularioVenta = document.getElementById('form-venta');
+    const dialogoVenta = document.getElementById('confirmacion-venta');
+    const botonConfirmar = document.getElementById('confirmar-venta');
+    const nombrePaquete = document.getElementById('confirmacion-paquete');
+    const totalVenta = document.getElementById('confirmacion-total');
+    const notaTarjeta = document.getElementById('nota-tarjeta');
+    const campoTarjeta = document.getElementById('campo-tarjeta');
 
-    function actualizarPrecios(gratis) {
-        esGratis = gratis;
-        var etiquetas = document.querySelectorAll('.package-price');
-        for (var i = 0; i < etiquetas.length; i++) {
-            var original = etiquetas[i].getAttribute('data-precio');
-            etiquetas[i].textContent = gratis ? '$0.0 ¡GRATIS!' : '$' + original;
-            etiquetas[i].style.color = gratis ? '#16a34a' : '';
-        }
-        document.getElementById('aviso-gratis').style.display = gratis ? 'block' : 'none';
-    }
+    let consultaActual = 0;
 
-    function consultarPromocion() {
-        var tarjeta = document.getElementById('campo-tarjeta').value.trim();
-        if (tarjeta.length !== 8) {
-            actualizarPrecios(false);
-            return;
-        }
-        fetch('${pageContext.request.contextPath}/ConsultarPromocionServlet?tarjeta=' + encodeURIComponent(tarjeta))
-            .then(function (respuesta) { return respuesta.json(); })
-            .then(function (datos) { actualizarPrecios(datos.gratis); })
-            .catch(function () { actualizarPrecios(false); });
-    }
-
-    document.getElementById('campo-tarjeta').addEventListener('input', consultarPromocion);
-
-
-    function registrarCompra(paquete, precio) {
-        var tarjeta = document.getElementById('campo-tarjeta').value.trim();
-        var nombre = document.getElementById('campo-nombre').value.trim();
-        var matriculas = document.getElementById('campo-matriculas').value.trim();
-
-        if (!nombre || !matriculas || !tarjeta) {
-            alert('Por favor ingresa nombre del cliente, matrículas y número de tarjeta antes de seleccionar un paquete.');
+    formularioVenta.addEventListener('submit', async function (evento) {
+        if (evento.submitter === botonConfirmar && dialogoVenta.open) {
+            botonConfirmar.disabled = true;
             return;
         }
 
-        document.getElementById('input-paquete').value = paquete;
-        document.getElementById('input-precio').value = esGratis ? '0.0' : precio;
-        document.getElementById('input-tarjeta').value = tarjeta;
-        document.getElementById('input-nombre').value = nombre;
-        document.getElementById('input-matriculas').value = matriculas;
+        evento.preventDefault();
 
-        document.getElementById('form-venta').submit();
-    }
+        const paquete = document.querySelector('input[name="paquete"]:checked');
+        if (!paquete) {
+            return;
+        }
+
+        const consulta = ++consultaActual;
+        const url = new URL(formularioVenta.action);
+        url.searchParams.set('paquete', paquete.value);
+        url.searchParams.set('tarjeta', campoTarjeta.value.trim());
+
+        nombrePaquete.textContent = paquete.value;
+        totalVenta.textContent = '—';
+        notaTarjeta.classList.remove('aviso-cortesia');
+        notaTarjeta.textContent = 'Consultando el total de la venta…';
+        botonConfirmar.disabled = true;
+
+        if (!dialogoVenta.open) {
+            dialogoVenta.showModal();
+        }
+
+        try {
+            const respuesta = await fetch(url, {
+                cache: 'no-store',
+                headers: { Accept: 'application/json' }
+            });
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudo consultar la venta.');
+            }
+
+            const venta = await respuesta.json();
+
+            if (consulta !== consultaActual || !dialogoVenta.open) {
+                return;
+            }
+
+            totalVenta.textContent = '$' + venta.total.toFixed(2);
+
+            if (venta.cortesia) {
+                notaTarjeta.classList.add('aviso-cortesia');
+                notaTarjeta.textContent =
+                    'Cortesía aplicada: esta es tu quinta compra consecutiva de este paquete.';
+            } else if (venta.compra > 0) {
+                notaTarjeta.textContent =
+                    'Compra ' + venta.compra + ' de ' + venta.meta + ' para la cortesía de este paquete.';
+            } else {
+                notaTarjeta.textContent = 'Venta sin tarjeta de fidelidad.';
+            }
+
+            botonConfirmar.disabled = false;
+        } catch {
+            if (consulta === consultaActual && dialogoVenta.open) {
+                notaTarjeta.textContent =
+                    'No se pudo consultar el total. Pulsa Volver e inténtalo de nuevo.';
+            }
+        }
+    });
+
+    document.getElementById('volver-venta').addEventListener('click', function () {
+        dialogoVenta.close();
+    });
+
+    dialogoVenta.addEventListener('close', function () {
+        consultaActual++;
+    });
 </script>
 
 </body>

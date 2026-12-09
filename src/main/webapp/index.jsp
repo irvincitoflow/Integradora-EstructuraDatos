@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión - Car Wash</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/login.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css">
 </head>
 <body>
 
@@ -19,33 +19,34 @@
 
             <h1>Inicio de Sesión</h1>
 
+            <!-- Movido aquí adentro para que no rompa las columnas -->
+            <div class="alerta-mensaje">
+                <%@ include file="/WEB-INF/mensaje.jspf" %>
+            </div>
+
             <% if ("vacios".equals(request.getParameter("error"))) { %>
-            <p style="color: red;">Debes llenar todos los campos.</p>
+            <div class="alerta alerta-error">Debes llenar todos los campos.</div>
             <% } else if ("credenciales".equals(request.getParameter("error"))) { %>
-            <p style="color: red;">Usuario o contraseña incorrectos.</p>
+            <div class="alerta alerta-error">Usuario o contraseña incorrectos.</div>
             <% } else if ("ya_existe".equals(request.getParameter("aviso"))) { %>
-            <p style="color: orange;">Ese usuario ya tiene cuenta. Inicia sesión aquí.</p>
+            <div class="alerta alerta-aviso">Ese usuario ya tiene cuenta. Inicia sesión aquí.</div>
             <% } else if ("registrado".equals(request.getParameter("aviso"))) { %>
-            <p style="color: green;">Cuenta creada con éxito. Ya puedes entrar.</p>
+            <div class="alerta alerta-exito">Cuenta creada con éxito. Ya puedes entrar.</div>
             <% } %>
 
             <form action="LoginServlet" method="post" class="login-form">
                 <div class="form-group">
                     <label for="usuario">Usuario</label>
-                    <input type="text" id="usuario" name="usuario" required autocomplete="username">
+                    <input type="text" id="usuario" name="usuario" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required autocomplete="username">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Contraseña</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                    <input type="password" id="password" name="password" maxlength="20" required autocomplete="current-password">
                 </div>
 
                 <button type="submit" class="btn-login">Iniciar Sesión</button>
             </form>
-
-            <div class="login-links">
-                <p class="register-text">
-                    ¿No tienes cuenta? <a href="${pageContext.request.contextPath}/Registro.jsp" class="register-link">Regístrate aquí</a>            </div>
         </div>
     </section>
 

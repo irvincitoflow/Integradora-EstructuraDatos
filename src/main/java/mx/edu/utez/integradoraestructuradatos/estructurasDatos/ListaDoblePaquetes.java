@@ -30,6 +30,7 @@ public class ListaDoblePaquetes {
             nuevoNodo.anterior = this.cola;
             this.cola = nuevoNodo;
         }
+        ordenar();
     }
 
     public Paquete buscar(String nombre) {
@@ -51,6 +52,7 @@ public class ListaDoblePaquetes {
                 actual.dato.descripcion = nuevaDescripcion;
                 actual.dato.precio = nuevoPrecio;
                 actual.dato.duracionMinutos = nuevaDuracion;
+                ordenar();
                 return true;
             }
             actual = actual.siguiente;
@@ -108,6 +110,23 @@ public class ListaDoblePaquetes {
         while (actual != null) {
             System.out.println("Paquete: " + actual.dato.nombre + " | Precio: " + actual.dato.precio + " | Duracion: " + actual.dato.duracionMinutos + " min");
             actual = actual.anterior;
+        }
+    }
+
+    public void ordenar() {
+        boolean cambio = true;
+        while (cambio) {
+            cambio = false;
+            NodoPaquete actual = this.cabeza;
+            while (actual != null && actual.siguiente != null) {
+                if (actual.dato.precio > actual.siguiente.dato.precio) {
+                    Paquete temporal = actual.dato;
+                    actual.dato = actual.siguiente.dato;
+                    actual.siguiente.dato = temporal;
+                    cambio = true;
+                }
+                actual = actual.siguiente;
+            }
         }
     }
 }

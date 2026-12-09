@@ -1,99 +1,88 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ page import="mx.edu.utez.integradoraestructuradatos.repository.RepositorioTarjeta" %>
 <%@ page import="mx.edu.utez.integradoraestructuradatos.estructurasDatos.ListaTarjeta" %>
 <%@ page import="mx.edu.utez.integradoraestructuradatos.estructurasDatos.nodos.NodoTarjeta" %>
-<%
-    ListaTarjeta lista = RepositorioTarjeta.obtenerTodas();
-    int totalTarjetas = (lista != null) ? lista.contar() : 0;
-%>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Nueva Tarjeta</title>
-    <link rel="stylesheet" href="assets/css/Tarjeta.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/inicio.css?v=2">
 </head>
 <body>
 
-<!-- Barra superior -->
 <header class="navbar">
     <div class="user-info">
-        <span class="avatar-icon">&#128100;</span>
-        <span>Frank</span>
+        <i class="bi bi-person-circle avatar-icon"></i>
+        <div class="user-details">
+            <span class="user-name">${sessionScope.usuarioLogueado}</span>
+            <span class="user-role">${sessionScope.rol}</span>
+        </div>
     </div>
-    <div class="nav-acciones">
-        <a href="PantallaPrincipal.jsp" class="btn-inicio">Inicio</a>
-        <a href="logout" class="btn-logout">Cerrar Sesión</a>
+    <div class="nav-buttons">
+        <button type="button" class="btn-inicio"
+                onclick="location.href='${pageContext.request.contextPath}/PantallaPrincipal.jsp'">
+            <i class="bi bi-arrow-left"></i> Volver a Ventas
+        </button>
+        <button type="button" class="btn-logout"
+                onclick="location.href='${pageContext.request.contextPath}/Logout.jsp'">
+            Cerrar Sesion <i class="bi bi-box-arrow-right ms-1"></i>
+        </button>
     </div>
 </header>
 
-<!-- Contenedor principal de 2 columnas -->
-<main class="contenedor">
+<main class="home-container">
+    <%@ include file="/WEB-INF/mensaje.jspf" %>
+    <section class="welcome-header">
+        <h1>Registrar Nueva Tarjeta</h1>
+        <p>Ingresa un código binario de 8 bits para dar de alta la tarjeta en el sistema</p>
+    </section>
 
-    <!-- Columna Izquierda: Formulario -->
-    <section class="card-formulario">
-        <h2>Registrar Nueva Tarjeta</h2>
-
-        <% if (request.getAttribute("mensajeError") != null) { %>
-        <div class="mensaje-alerta error">
-            <%= request.getAttribute("mensajeError") %>
-        </div>
-        <% } %>
-
-        <% if (request.getAttribute("mensajeExito") != null) { %>
-        <div class="mensaje-alerta exito">
-            <%= request.getAttribute("mensajeExito") %>
-        </div>
-        <% } %>
-
-        <form action="registrarTarjeta" method="post">
-            <div class="campo">
-                <label for="numeroBinario">Número binario (8 dígitos):</label>
-                <input type="text"
-                       id="numeroBinario"
-                       name="numeroBinario"
-                       maxlength="8"
-                       minlength="8"
-                       pattern="[01]{8}"
-                       placeholder="Ej. 00000101"
-                       title="Debe ingresar exactamente 8 digitos compuestos solo por 0 y 1"
-                       required>
+    <section class="card client-info-card" style="width: 100%;">
+        <h3>Datos de la Tarjeta</h3>
+        <form action="${pageContext.request.contextPath}/registrarTarjeta" method="post" style="margin-top: 16px;">
+            <div class="client-details">
+                <p>
+                    <strong>Número binario (8 dígitos)</strong>
+                    <input type="text"
+                           id="numeroBinario"
+                           name="numeroBinario"
+                           maxlength="8"
+                           minlength="8"
+                           pattern="[01]{8}"
+                           placeholder="Ej. 00000101"
+                           title="Debe ingresar exactamente 8 dígitos compuestos solo por 0 y 1"
+                           required
+                           style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; width: 65%;">
+                </p>
             </div>
-
-            <button type="submit" class="btn-guardar">Guardar Tarjeta</button>
+            <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn-principal" style="width: auto; padding: 10px 24px;">
+                    <i class="bi bi-plus-circle"></i> Guardar Tarjeta
+                </button>
+            </div>
         </form>
     </section>
 
-    <!-- Columna Derecha: Lista de tarjetas -->
-    <section class="lista-tarjetas">
-        <h2>Tarjetas en la Lista (<%= totalTarjetas %>)</h2>
-
-        <%
-            if (lista == null || lista.estaVacia()) {
-        %>
-        <div class="lista-vacia">
-            No hay tarjetas registradas todavía.
-        </div>
-        <%
-        } else {
-            NodoTarjeta actual = lista.cabeza;
-            while (actual != null) {
-                int valorDecimal = Integer.parseInt(actual.dato.numeroBinario, 2);
-        %>
-        <div class="tarjeta-item">
-            <div class="tarjeta-dato">
-                <span class="tarjeta-binario"><%= actual.dato.numeroBinario %></span>
-                <span class="tarjeta-subtexto">Valor decimal: <%= valorDecimal %></span>
-            </div>
-            <span class="badge-orden">Registrada</span>
-        </div>
-        <%
+    <section class="card" style="width: 100%;">
+        <h3 style="margin-bottom: 12px;">Tarjetas Registradas en la Lista</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <%
+                ListaTarjeta lista = RepositorioTarjeta.obtenerTodas();
+                NodoTarjeta actual = lista.cabeza;
+                while (actual != null) {
+            %>
+            <span style="background-color: #f1f5f9; color: #0f172a; padding: 8px 14px; border-radius: 8px; font-family: monospace; font-weight: bold; border: 1px solid #cbd5e1;">
+                <i class="bi bi-credit-card"></i> <%= actual.dato.numeroBinario %>
+            </span>
+            <%
                     actual = actual.siguiente;
                 }
-            }
-        %>
+            %>
+        </div>
     </section>
-
 </main>
 
 </body>

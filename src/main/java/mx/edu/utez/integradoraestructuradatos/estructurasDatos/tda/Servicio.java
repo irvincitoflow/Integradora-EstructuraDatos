@@ -11,6 +11,9 @@ public class Servicio {
     public String paquete;
     public double precio;
     public LocalDate fecha;
+    public boolean gratis;
+    public long folio;
+    public String hora;
 
     public Servicio(String numeroTarjeta, String nombreCliente, String nombreEmpleado, String matriculas, String paquete, double precio, LocalDate fecha) {
         this.numeroTarjeta = numeroTarjeta;

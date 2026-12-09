@@ -21,11 +21,13 @@
 <header class="navbar">
     <div class="user-info">
         <i class="bi bi-person-circle avatar-icon"></i>
-        <span>${usuarioLogueado}</span>
+        <div class="user-details">
+            <span class="user-name">${sessionScope.usuarioLogueado}</span>
+            <span class="user-role">${sessionScope.rol}</span>
+        </div>
     </div>
-    <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn-logout" style="background-color: #475569;"
-                onclick="location.href='${pageContext.request.contextPath}/PantallaInicio.jsp'">
+    <div class="nav-buttons">
+        <button type="button" class="btn-inicio" onclick="location.href='${pageContext.request.contextPath}/PantallaInicio.jsp'">
             Inicio
         </button>
         <button type="button" class="btn-logout" onclick="location.href='${pageContext.request.contextPath}/Logout.jsp'">
@@ -35,10 +37,12 @@
 </header>
 
 <main class="main-container">
-    <form action="${pageContext.request.contextPath}/BuscarTarjetaServlet" method="get" class="card serch-card">
+    <%@ include file="/WEB-INF/mensaje.jspf" %>
+    <!-- Corregido: decía "serch-card" en lugar de "search-card" -->
+    <form action="${pageContext.request.contextPath}/BuscarTarjetaServlet" method="get" class="card search-card">
         <div class="input-group">
             <label for="tarjeta">Ingresa código de tarjeta binaria (Ej. 00000001 o 00000010)</label>
-            <input type="text" id="tarjeta" name="tarjeta" maxlength="8"
+            <input type="text" id="tarjeta" name="tarjeta" maxlength="8" pattern="[01]{8}" title="8 digitos, solo 0 y 1"
                    value="<%= codigoBuscado != null ? codigoBuscado : "" %>"
                    placeholder="Ingresa los 8 dígitos binarios" required>
         </div>
@@ -78,7 +82,7 @@
                 <span>
                     <strong><%= actual.dato.paquete %></strong> | Placas: <%= actual.dato.matriculas %> | Atendió: <%= actual.dato.nombreEmpleado %> (<%= actual.dato.fecha %>)
                 </span>
-                <span>Costo: $<%= actual.dato.precio %></span>
+                <span>Costo: <%= actual.dato.gratis ? "Gratis" : "$" + actual.dato.precio %></span>
             </div>
             <%
                         actual = actual.siguiente;
