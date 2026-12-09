@@ -120,7 +120,10 @@ public class ListaTarjeta {
             cambio = false;
             NodoTarjeta actual = this.cabeza;
             while (actual != null && actual.siguiente != null) {
-                if (actual.dato.numeroBinario.compareTo(actual.siguiente.dato.numeroBinario) > 0) {
+                int decimalActual = Integer.parseInt(actual.dato.numeroBinario, 2);
+                int decimalSiguiente = Integer.parseInt(actual.siguiente.dato.numeroBinario, 2);
+
+                if (decimalActual > decimalSiguiente) {
                     Tarjeta temporal = actual.dato;
                     actual.dato = actual.siguiente.dato;
                     actual.siguiente.dato = temporal;
