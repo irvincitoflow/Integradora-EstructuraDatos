@@ -1,0 +1,98 @@
+.navbar.navbar-carwash {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    padding: 15px 40px;
+    background-color: #717582;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-carwash > .user-info {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 12px;
+}
+
+.navbar-carwash .avatar-icon {
+    display: block;
+    flex: 0 0 auto;
+    font-size: 38px;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.navbar-carwash .user-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.navbar-carwash .user-name {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #121826;
+    overflow-wrap: anywhere;
+}
+
+.navbar-carwash .user-role {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #e2e8f0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.navbar-carwash > .navbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.navbar-carwash > .navbar-actions > .btn-logout {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 5px;
+    background-color: #F97316;
+    color: #ffffff;
+    font-family: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.navbar-carwash > .navbar-actions > .btn-logout:hover {
+    background-color: #e06613;
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+    .navbar.navbar-carwash {
+        flex-wrap: wrap;
+        padding: 12px 20px;
+    }
+
+    .navbar-carwash > .navbar-actions {
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+    }
+}
