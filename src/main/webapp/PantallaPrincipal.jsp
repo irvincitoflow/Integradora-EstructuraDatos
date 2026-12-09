@@ -101,16 +101,19 @@
 <header class="navbar">
     <div class="user-info">
         <i class="bi bi-person-circle avatar-icon"></i>
-        <span><%= Validar.h(session.getAttribute("usuarioLogueado")) %></span>
+        <div class="user-details">
+            <span class="user-name"><%= Validar.h(session.getAttribute("usuarioLogueado")) %></span>
+            <span class="user-role"><%= Validar.h(session.getAttribute("rol")) %></span>
+        </div>
     </div>
 
-    <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn-logout" style="background-color: #2563eb;"
+    <div class="nav-buttons">
+        <button type="button" class="btn-tarjeta"
                 onclick="location.href='${pageContext.request.contextPath}/NuevaTarjeta.jsp'">
             <i class="bi bi-credit-card-2-front"></i> Nueva Tarjeta
         </button>
 
-        <button type="button" class="btn-logout" style="background-color: #475569;"
+        <button type="button" class="btn-inicio"
                 onclick="location.href='${pageContext.request.contextPath}/PantallaInicio.jsp'">
             Inicio
         </button>
@@ -233,8 +236,7 @@
     <p id="nota-tarjeta" hidden>La cortesía, si aplica, se calcula al registrar la venta.</p>
 
     <div class="client-actions">
-        <button type="button" id="volver-venta" class="btn-logout"
-                style="background-color: #475569;">
+        <button type="button" id="volver-venta" class="btn-inicio">
             Volver
         </button>
         <button type="submit" id="confirmar-venta" form="form-venta" class="btn-principal">
