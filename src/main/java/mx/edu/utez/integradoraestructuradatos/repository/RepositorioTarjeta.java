@@ -7,7 +7,7 @@ import java.sql.*;
 import java.time.LocalDate;
 
 public class RepositorioTarjeta {
-
+    public static final int COMPRAS_POR_CORTESIA = 5;
     private static ListaTarjeta tarjetas = new ListaTarjeta();
 
     static {
@@ -61,18 +61,26 @@ public class RepositorioTarjeta {
         return tarjetas.busquedaBinaria(numeroBinario);
     }
 
-    public static boolean acumular(String numeroBinario, String paquete) {
-        Tarjeta t = buscar(numeroBinario);
-        if (!paquete.equals(t.paquete)) {
-            t.paquete = paquete;
-            t.contador = 0;
-        }
-        t.contador = t.contador + 1;
-        boolean gratis = t.contador == 5;
-        if (gratis) {
-            t.contador = 0;
-        }
-        Conexion.ejecutar("UPDATE tarjetas SET paquete=?,contador=? WHERE numero_binario=?", t.paquete, t.contador, numeroBinario);
+    public static synchronized int siguienteCompra(String numeroBinario, String paquete) {
+        Tarjeta tarjeta = buscar(numeroBinario);
+        return tarjeta != null && paquete.equals(tarjeta.paquete)
+                ? tarjeta.contador + 1
+                : 1;
+    }
+
+    public static synchronized boolean acumular(String numeroBinario, String paquete) {
+        Tarjeta tarjeta = buscar(numeroBinario);
+        int compra = siguienteCompra(numeroBinario, paquete);
+        boolean gratis = compra == COMPRAS_POR_CORTESIA;
+        int contador = gratis ? 0 : compra;
+
+        Conexion.ejecutar(
+                "UPDATE tarjetas SET paquete=?,contador=? WHERE numero_binario=?",
+                paquete, contador, numeroBinario
+        );
+
+        tarjeta.paquete = paquete;
+        tarjeta.contador = contador;
         return gratis;
     }
 

@@ -29,8 +29,8 @@
     <style>
         .campo-venta {
             width: 100%;
-            padding: 8px 10px;
             margin-top: 4px;
+            padding: 8px 10px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
         }
@@ -92,6 +92,13 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 12px;
+        }
+
+        .aviso-cortesia {
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #def3e3;
+            color: #14532d;
         }
 
         .btn-principal:disabled {
@@ -209,8 +216,7 @@
             <label class="btn-principal btn-select seleccion-paquete">
                 <input type="radio"
                        form="form-venta" name="paquete" value="<%= nombrePaquete %>"
-                       aria-label="Seleccionar <%= nombrePaquete %>"
-                       data-precio="<%= actual.dato.precio %>" required>
+                       aria-label="Seleccionar <%= nombrePaquete %>" required>
                 <span class="texto-seleccionar">Seleccionar</span>
                 <span class="texto-seleccionado">Seleccionado</span>
             </label>
@@ -232,13 +238,11 @@
 
 <dialog id="confirmacion-venta" class="card confirmacion-venta"
         aria-labelledby="titulo-confirmacion">
-    <h2 id="titulo-confirmacion">Confirmar venta</h2>
+    <h2 id="titulo-confirmacion">Revisa tu venta</h2>
 
     <p><strong>Paquete:</strong> <span id="confirmacion-paquete"></span></p>
-    <p><strong>Precio del paquete:</strong> $<span id="confirmacion-precio"></span></p>
-    <p id="nota-tarjeta" hidden>
-        Si aplica una cortesía por tarjeta, se calcula al registrar la venta.
-    </p>
+    <p><strong>Total a cobrar:</strong> <span id="confirmacion-total">—</span></p>
+    <p id="nota-tarjeta" role="status"></p>
 
     <div class="client-actions">
         <button type="button" id="volver-venta" class="btn-logout"
@@ -246,7 +250,8 @@
             Volver
         </button>
 
-        <button type="submit" id="confirmar-venta" form="form-venta" class="btn-principal">
+        <button type="submit" id="confirmar-venta" form="form-venta"
+                class="btn-principal" disabled>
             Confirmar venta
         </button>
     </div>
@@ -256,8 +261,14 @@
     const formularioVenta = document.getElementById('form-venta');
     const dialogoVenta = document.getElementById('confirmacion-venta');
     const botonConfirmar = document.getElementById('confirmar-venta');
+    const nombrePaquete = document.getElementById('confirmacion-paquete');
+    const totalVenta = document.getElementById('confirmacion-total');
+    const notaTarjeta = document.getElementById('nota-tarjeta');
+    const campoTarjeta = document.getElementById('campo-tarjeta');
 
-    formularioVenta.addEventListener('submit', function (evento) {
+    let consultaActual = 0;
+
+    formularioVenta.addEventListener('submit', async function (evento) {
         if (evento.submitter === botonConfirmar && dialogoVenta.open) {
             botonConfirmar.disabled = true;
             return;
@@ -270,19 +281,65 @@
             return;
         }
 
-        document.getElementById('confirmacion-paquete').textContent = paquete.value;
-        document.getElementById('confirmacion-precio').textContent =
-            Number(paquete.dataset.precio).toFixed(2);
-        document.getElementById('nota-tarjeta').hidden =
-            document.getElementById('campo-tarjeta').value.trim() === '';
+        const consulta = ++consultaActual;
+        const url = new URL(formularioVenta.action);
+        url.searchParams.set('paquete', paquete.value);
+        url.searchParams.set('tarjeta', campoTarjeta.value.trim());
+
+        nombrePaquete.textContent = paquete.value;
+        totalVenta.textContent = '—';
+        notaTarjeta.classList.remove('aviso-cortesia');
+        notaTarjeta.textContent = 'Consultando el total de la venta…';
+        botonConfirmar.disabled = true;
 
         if (!dialogoVenta.open) {
             dialogoVenta.showModal();
+        }
+
+        try {
+            const respuesta = await fetch(url, {
+                cache: 'no-store',
+                headers: { Accept: 'application/json' }
+            });
+
+            if (!respuesta.ok) {
+                throw new Error('No se pudo consultar la venta.');
+            }
+
+            const venta = await respuesta.json();
+
+            if (consulta !== consultaActual || !dialogoVenta.open) {
+                return;
+            }
+
+            totalVenta.textContent = '$' + venta.total.toFixed(2);
+
+            if (venta.cortesia) {
+                notaTarjeta.classList.add('aviso-cortesia');
+                notaTarjeta.textContent =
+                    'Cortesía aplicada: esta es tu quinta compra consecutiva de este paquete.';
+            } else if (venta.compra > 0) {
+                notaTarjeta.textContent =
+                    'Compra ' + venta.compra + ' de ' + venta.meta + ' para la cortesía de este paquete.';
+            } else {
+                notaTarjeta.textContent = 'Venta sin tarjeta de fidelidad.';
+            }
+
+            botonConfirmar.disabled = false;
+        } catch {
+            if (consulta === consultaActual && dialogoVenta.open) {
+                notaTarjeta.textContent =
+                    'No se pudo consultar el total. Pulsa Volver e inténtalo de nuevo.';
+            }
         }
     });
 
     document.getElementById('volver-venta').addEventListener('click', function () {
         dialogoVenta.close();
+    });
+
+    dialogoVenta.addEventListener('close', function () {
+        consultaActual++;
     });
 </script>
 

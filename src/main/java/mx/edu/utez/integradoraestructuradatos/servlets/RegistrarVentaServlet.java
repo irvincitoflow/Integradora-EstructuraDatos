@@ -67,4 +67,34 @@ public class RegistrarVentaServlet extends HttpServlet {
 
         Validar.volver(req, res, PANTALLA_VENTA, "ok", mensaje);
     }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
+        res.setHeader("Cache-Control", "no-store");
+        res.setContentType("application/json;charset=UTF-8");
+
+        String tarjeta = Validar.texto(req, "tarjeta");
+        Paquete paquete = RepositorioPaquetes.buscar(Validar.texto(req, "paquete"));
+
+        if (paquete == null || !paquete.activo
+                || (!tarjeta.isEmpty() && !tarjeta.matches(Validar.TARJETA))) {
+            res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        int meta = RepositorioTarjeta.COMPRAS_POR_CORTESIA;
+        int compra = tarjeta.isEmpty()
+                ? 0
+                : RepositorioTarjeta.siguienteCompra(tarjeta, paquete.nombre);
+
+        boolean cortesia = compra == meta;
+        double total = cortesia ? 0.0 : paquete.precio;
+
+        res.getWriter().write(
+                "{\"compra\":" + compra
+                        + ",\"meta\":" + meta
+                        + ",\"cortesia\":" + cortesia
+                        + ",\"total\":" + total + "}"
+        );
+    }
 }
