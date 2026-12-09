@@ -11,7 +11,6 @@ public class RepositorioServicios {
     private static PilaServicio historial = new PilaServicio();
 
     static {
-        Conexion.ejecutar("ALTER TABLE servicios MODIFY numero_tarjeta CHAR(8) NULL");
         try (Connection c = Conexion.abrir(); ResultSet r = c.createStatement().executeQuery("SELECT * FROM servicios ORDER BY id")) {
             while (r.next()) {
                 Servicio s = new Servicio(r.getString("numero_tarjeta"), r.getString("nombre_cliente"), r.getString("nombre_empleado"), r.getString("matriculas"), r.getString("paquete"), r.getDouble("precio"), r.getDate("fecha").toLocalDate());
